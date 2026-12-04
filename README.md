@@ -21,4 +21,4 @@ The main product philosophy:
 **"Don't just study more. Learn what matters next."**
 
 
-**Live app**: [https://itspathpilot.lovable.app](https://lovable.dev/preview/g10YGrgNJ0dmijjqlShDwFBATjniabIi)
+**Live app**: [https://itspathpilot.lovable.app](https://itspathpilot.lovable.app/)
