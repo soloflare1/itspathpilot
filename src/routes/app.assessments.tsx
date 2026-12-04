@@ -1,109 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Check, X, RotateCcw, ClipboardCheck, Trophy } from "lucide-react";
-import { quiz, topicById } from "@/lib/data";
-import { recordQuiz, scoreQuiz } from "@/lib/store";
-import { Card, PageHeader, Bar } from "@/components/pp/ui";
-import { cn } from "@/lib/utils";
-
-export const Route = createFileRoute("/app/assessments")({
-  head: () => ({ meta: [{ title: "Diagnostic Assessment — PathPilot" }, { name: "description", content: "A short Mathematics diagnostic that pinpoints knowledge gaps." }, { property: "og:title", content: "Diagnostic Assessment — PathPilot" }, { property: "og:description", content: "Find your gaps in six questions." }] }),
-  component: Assessment,
-});
-
-function Assessment() {
-  const [started, setStarted] = useState(false);
-  const [i, setI] = useState(0);
-  const [answers, setAnswers] = useState<(number | null)[]>(quiz.map(() => null));
-  const [done, setDone] = useState(false);
-  const q = quiz[i]!;
-  const answered = answers.filter((a) => a !== null).length;
-
-  const submit = () => {
-    if (answered < quiz.length && !confirm(`You have ${quiz.length - answered} unanswered question(s). Submit anyway?`)) return;
-    const { score, perTopic } = scoreQuiz(answers);
-    recordQuiz(score, perTopic);
-    setDone(true);
-    toast.success("Assessment submitted", { description: "Your knowledge map has been updated." });
-  };
-  const reset = () => { setAnswers(quiz.map(() => null)); setI(0); setDone(false); setStarted(true); };
-
-  if (!started) return (
-    <>
-      <PageHeader title="Assessments" sub="Diagnostics that trace mistakes back to their root concept" />
-      <Card className="mx-auto max-w-xl p-8 text-center">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand shadow-glow"><ClipboardCheck className="size-6 text-primary-foreground" /></span>
-        <h2 className="mt-5 text-xl font-semibold">Mathematics Diagnostic</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{quiz.length} multiple-choice questions · about 5 minutes · covers Arithmetic to Functions</p>
-        <button onClick={() => setStarted(true)} className="mt-6 rounded-lg bg-brand px-6 py-2.5 text-sm font-semibold text-primary-foreground">Start assessment</button>
-      </Card>
-    </>
-  );
-
-  if (done) {
-    const { score, perTopic } = scoreQuiz(answers);
-    const weak = Object.entries(perTopic).filter(([, r]) => r.c < r.t).map(([id]) => topicById(id));
-    const pct = Math.round((score / quiz.length) * 100);
-    return (
-      <>
-        <PageHeader title="Your Results" sub="Mathematics Diagnostic" />
-        <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-          <Card className="text-center">
-            <Trophy className="mx-auto size-8 text-warning" />
-            <p className="mt-3 font-display text-5xl font-semibold">{score}<span className="text-2xl text-muted-foreground">/{quiz.length}</span></p>
-            <p className="mt-1 text-sm text-muted-foreground">{pct}% correct</p>
-            <div className="mt-4"><Bar value={pct} /></div>
-            <p className="mt-6 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Suggested revision</p>
-            <div className="mt-2 space-y-2 text-left">
-              {weak.length ? weak.map((t) => <Link key={t.id} to="/app/map" search={{ topic: t.id }} className="block rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm hover:border-warning">{t.title}</Link>) : <p className="text-sm text-success">No gaps found — great work!</p>}
-            </div>
-            <button onClick={reset} className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-border py-2.5 text-sm hover:bg-accent"><RotateCcw className="size-4" />Retake</button>
-          </Card>
-          <Card>
-            <h3 className="mb-4 font-semibold">Answer review</h3>
-            <div className="space-y-3">
-              {quiz.map((qq, k) => { const ok = answers[k] === qq.answer; return (
-                <div key={k} className={cn("rounded-xl border p-4", ok ? "border-success/30 bg-success/5" : "border-destructive/30 bg-destructive/5")}>
-                  <div className="flex items-start gap-3">
-                    <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full", ok ? "bg-success" : "bg-destructive")}>{ok ? <Check className="size-3 text-background" /> : <X className="size-3 text-background" />}</span>
-                    <div className="text-sm"><p className="font-medium">{qq.q}</p>
-                      <p className="mt-1 text-muted-foreground">Your answer: {answers[k] !== null ? qq.options[answers[k]!] : "—"}{!ok && <> · Correct: <span className="text-success">{qq.options[qq.answer]}</span></>}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">Concept: {topicById(qq.topic).title}</p></div>
-                  </div>
-                </div>
-              ); })}
-            </div>
-          </Card>
-        </div>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <PageHeader title="Mathematics Diagnostic" sub={`Question ${i + 1} of ${quiz.length} · ${answered} answered`} />
-      <Card className="mx-auto max-w-2xl p-6 sm:p-8">
-        <div className="flex gap-1.5">
-          {quiz.map((_, k) => <button key={k} onClick={() => setI(k)} aria-label={`Question ${k + 1}`} className={cn("h-1.5 flex-1 rounded-full transition", k === i ? "bg-primary" : answers[k] !== null ? "bg-cyan/60" : "bg-muted")} />)}
-        </div>
-        <p className="mt-6 text-xs text-muted-foreground">Concept: {topicById(q.topic).title}</p>
-        <h2 key={i} className="mt-2 text-xl font-semibold animate-in fade-in">{q.q}</h2>
-        <div className="mt-6 grid gap-3">
-          {q.options.map((o, k) => (
-            <button key={k} onClick={() => setAnswers((a) => a.map((x, j) => (j === i ? k : x)))}
-              className={cn("flex items-center gap-3 rounded-xl border p-4 text-left text-sm transition", answers[i] === k ? "border-primary bg-primary/10" : "border-border hover:border-primary/40 hover:bg-accent/40")}>
-              <span className={cn("grid size-7 place-items-center rounded-lg text-xs font-semibold", answers[i] === k ? "bg-primary text-primary-foreground" : "bg-muted")}>{"ABCD"[k]}</span>{o}
-            </button>
-          ))}
-        </div>
-        <div className="mt-8 flex items-center justify-between">
-          <button disabled={i === 0} onClick={() => setI(i - 1)} className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground disabled:opacity-30"><ChevronLeft className="size-4" />Previous</button>
-          {i < quiz.length - 1
-            ? <button onClick={() => setI(i + 1)} className="flex items-center gap-1 rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background">Next<ChevronRight className="size-4" /></button>
-            : <button onClick={submit} className="rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-primary-foreground">Submit</button>}
-        </div>
-      </Card>
-    </>
-  );
+import { ArrowRight, ChevronLeft, ClipboardCheck, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { catalog } from "@/lib/academic/catalog";
+import { academicActions, useAcademicLearner } from "@/lib/academic/store";
+import { topicById } from "@/lib/academic/engine";
+import { pageMeta } from "@/lib/academic/meta";
+import type { Assessment, AssessmentResult } from "@/lib/academic/types";
+import { PageHeading, SectionTitle, ProgressBar, Empty } from "@/components/academic/ui";
+export const Route = createFileRoute("/app/assessments")({ head: () => pageMeta("Assessments", "Course diagnostics update your learner model, knowledge gaps and adaptive path."), component: AssessmentsPage });
+function AssessmentsPage() {
+  const l = useAcademicLearner(); const [id, setId] = useState<string | null>(null);
+  const selected = catalog.assessments.find(a => a.id === id && l.profile.courseIds.includes(a.courseId));
+  if (selected) return <Quiz key={`${l.profile.id}-${id}`} assessment={selected} close={() => setId(null)} />;
+  return <><PageHeading title="Assessments" description="Check concept-level understanding. Your results update mastery and recalculate your learning path." /><div className="grid gap-4 md:grid-cols-2">{catalog.assessments.filter(a => l.profile.courseIds.includes(a.courseId)).map(a => <section key={a.id} className="rounded-lg border border-border bg-surface p-6"><ClipboardCheck className="size-6 text-primary" /><p className="mt-5 text-xs text-muted-foreground">{l.courses.find(c => c.id === a.courseId)?.code}</p><h2 className="mt-2 text-lg font-semibold">{a.title}</h2><p className="mt-3 text-sm text-muted-foreground">{a.questions.length} questions · {Math.max(3, a.questions.length)} minutes · sample diagnostic</p><Button onClick={() => setId(a.id)} className="mt-6">Start assessment<ArrowRight /></Button></section>)}</div><section className="mt-9"><SectionTitle title="Your assessment history" />{l.history.length ? [...l.history].reverse().map(h => <div key={h.id} className="flex justify-between gap-4 border-b border-border py-4 text-sm"><span>{catalog.assessments.find(a => a.id === h.assessmentId)?.title}</span><span>{h.score}/{h.total}</span></div>) : <Empty>No assessments recorded yet.</Empty>}</section></>;
+}
+function Quiz({ assessment: a, close }: { assessment: Assessment; close: () => void }) {
+  const l = useAcademicLearner(); const [i, setI] = useState(0); const [answers, setAnswers] = useState<(number | null)[]>(a.questions.map(() => null)); const [result, setResult] = useState<AssessmentResult | null>(null);
+  const q = a.questions[i]; const answered = answers.filter(x => x !== null).length;
+  if (result) return <><PageHeading title="Assessment results" description={`${a.title} · Your learner model has been updated.`} action={<Button variant="outline" onClick={close}>All assessments</Button>} /><section className="mb-8 border-y border-border py-7"><div className="flex flex-wrap items-center gap-6"><span className="font-display text-5xl font-semibold">{result.score}<span className="text-xl text-muted-foreground">/{result.total}</span></span><div><h2 className="text-lg font-semibold">Evidence recorded. Path recalculated.</h2><p className="mt-2 text-sm text-muted-foreground">Mastery combines 40% previous evidence with 60% of this result.</p></div></div><div className="mt-6 grid gap-4 sm:grid-cols-3">{Object.entries(result.after).map(([id, value]) => <div key={id} className="border-l-2 border-primary pl-4"><p className="text-xs text-muted-foreground">{topicById(catalog, id).title}</p><p className="mt-2 text-lg"><span className="text-muted-foreground">{result.before[id]}%</span> → <span className="text-success">{value}%</span></p></div>)}</div></section><div className="mb-8 flex flex-wrap gap-3"><Button asChild><Link to="/app/roadmap">See updated roadmap<ArrowRight /></Link></Button><Button asChild variant="outline"><Link to="/app">Updated dashboard</Link></Button></div>{l.next && <p className="mb-7 text-sm">Recommended next: <span className="font-semibold text-primary">{topicById(catalog, l.next.topicId).title}</span>. {l.next.reason}</p>}<SectionTitle title="Answer review" /><div className="divide-y divide-border">{a.questions.map((q, index) => <div key={index} className="py-5"><p className="flex gap-3 text-sm font-semibold"><span className={answers[index] === q.answer ? "text-success" : "text-warning"}>{answers[index] === q.answer ? "✓" : "×"}</span>{q.prompt}</p><p className="mt-3 text-xs text-muted-foreground">Your answer: {q.options[answers[index] ?? -1] ?? "Unanswered"} · Correct: {q.options[q.answer]}</p><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{q.explanation}</p></div>)}</div></>;
+  if (!q) return null;
+  return <><PageHeading title={a.title} description={`Question ${i + 1} of ${a.questions.length} · ${answered} answered`} action={<Button variant="ghost" onClick={close}>Exit assessment</Button>} /><div className="mx-auto max-w-2xl rounded-lg border border-border bg-surface p-6 sm:p-8"><ProgressBar value={(i + 1) / a.questions.length * 100} /><p className="mt-7 text-xs text-primary">{topicById(catalog, q.topicId).title}</p><h2 className="mt-3 text-xl font-semibold leading-relaxed">{q.prompt}</h2><fieldset className="mt-7 space-y-3"><legend className="sr-only">Choose your answer</legend>{q.options.map((option, index) => <label key={option} className={`flex cursor-pointer items-center gap-3 rounded-md border p-4 text-sm ${answers[i] === index ? "border-primary bg-primary/10" : "border-border hover:bg-accent"}`}><input type="radio" name={`question-${i}`} checked={answers[i] === index} onChange={() => setAnswers(prev => prev.map((x, j) => j === i ? index : x))} className="accent-primary" /><span>{option}</span></label>)}</fieldset><div className="mt-8 flex justify-between gap-3"><Button variant="ghost" disabled={i === 0} onClick={() => setI(i - 1)}><ChevronLeft />Previous</Button>{i === a.questions.length - 1 ? <Button disabled={answered < a.questions.length} onClick={() => setResult(academicActions.submitAssessment(a.id, answers))}><Check />Submit assessment</Button> : <Button disabled={answers[i] === null} onClick={() => setI(i + 1)}>Next<ArrowRight /></Button>}</div>{i === a.questions.length - 1 && answered < a.questions.length && <p className="mt-4 text-xs text-muted-foreground">Answer every question before submitting.</p>}</div></>;
 }

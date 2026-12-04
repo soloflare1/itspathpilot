@@ -1,63 +1,28 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
-import { MousePointerClick, ArrowRight } from "lucide-react";
-import { KnowledgeGraph, Legend } from "@/components/pp/KnowledgeGraph";
-import { topicById, statusMeta } from "@/lib/data";
-import { useStore, studyTopic } from "@/lib/store";
-import { Card, PageHeader, Bar } from "@/components/pp/ui";
-
-export const Route = createFileRoute("/app/map")({
-  validateSearch: (s: Record<string, unknown>): { topic?: string } => (typeof s["topic"] === "string" ? { topic: s["topic"] } : {}),
-  head: () => ({ meta: [{ title: "Knowledge Map — PathPilot" }, { name: "description", content: "Interactive map of Mathematics concepts and their prerequisites." }, { property: "og:title", content: "Knowledge Map — PathPilot" }, { property: "og:description", content: "See how every concept connects." }] }),
-  component: MapPage,
-});
-
+import { useState, useId } from "react";
+import { Check, Lock, ArrowRight } from "lucide-react";
+import { catalog } from "@/lib/academic/catalog";
+import { useAcademicLearner } from "@/lib/academic/store";
+import { ancestors, statusOf, topicById, weakPrereqs } from "@/lib/academic/engine";
+import { pageMeta } from "@/lib/academic/meta";
+import { Button } from "@/components/ui/button";
+import { PageHeading, ProgressBar, Status, LessonButton, statusMeta, fieldClass } from "@/components/academic/ui";
+import { cn } from "@/lib/utils";
+export const Route = createFileRoute("/app/map")({ validateSearch: (s: Record<string, unknown>): { topic?: string } => typeof s["topic"] === "string" ? { topic: s["topic"] } : {}, head: () => pageMeta("Knowledge Map", "Explore course-specific concept dependencies, root gaps and academic readiness."), component: MapPage });
 function MapPage() {
-  const { topic } = Route.useSearch();
-  const navigate = useNavigate({ from: "/app/map" });
-  const s = useStore();
-  const t = topic ? topicById(topic) : undefined;
-  const st = t ? s.status[t.id]! : undefined;
-
-  return (
-    <>
-      <PageHeader title="Knowledge Map" sub="Mathematics · arrows point from prerequisite to dependent concept" right={<Legend />} />
-      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
-        <Card className="overflow-x-auto p-6">
-          <div className="relative px-8 py-6"><div className="pointer-events-none absolute inset-0 grid-bg rounded-xl" /><KnowledgeGraph selected={topic} onSelect={(id) => navigate({ search: { topic: id } })} /></div>
-        </Card>
-        <Card className="h-fit">
-          {t && st ? (
-            <div key={t.id} className="animate-in fade-in slide-in-from-right-2">
-              <span className={`text-xs font-semibold ${statusMeta[st].color}`}>{statusMeta[st].label}</span>
-              <h2 className="mt-1 text-xl font-semibold">{t.title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{t.description}</p>
-              <div className="mt-5 mb-2 flex justify-between text-sm"><span className="text-muted-foreground">Mastery</span><span className="font-semibold">{s.mastery[t.id]}%</span></div>
-              <Bar value={s.mastery[t.id]!} className={statusMeta[st].bg} />
-              <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Prerequisites</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {t.prereqs.length ? t.prereqs.map((p) => (
-                  <button key={p} onClick={() => navigate({ search: { topic: p } })} className="rounded-md border border-border px-2.5 py-1 text-xs hover:border-primary">{topicById(p).title} · {s.mastery[p]}%</button>
-                )) : <span className="text-xs text-muted-foreground">None — this is a foundation topic.</span>}
-              </div>
-              <div className="mt-5 rounded-xl border border-primary/30 bg-primary/10 p-3.5">
-                <p className="text-xs font-semibold text-primary">Recommended action</p>
-                <p className="mt-1 text-sm">{t.action}</p>
-              </div>
-              <button disabled={st === "locked"} onClick={() => { studyTopic(t.id); toast.success(`Practiced ${t.title}`, { description: "Mastery +8% (simulated)" }); }} className="mt-5 w-full rounded-lg bg-brand py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40">
-                {st === "locked" ? "Locked" : st === "mastered" ? "Review topic" : "Practice now"}
-              </button>
-              <Link to="/app/roadmap" className="mt-2 flex items-center justify-center gap-1 py-2 text-xs text-muted-foreground hover:text-foreground">View in roadmap <ArrowRight className="size-3" /></Link>
-            </div>
-          ) : (
-            <div className="py-10 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-accent"><MousePointerClick className="size-5 text-primary" /></span>
-              <p className="mt-4 font-semibold">Select a concept</p>
-              <p className="mt-1 text-sm text-muted-foreground">Click any node to see mastery, prerequisites and what to do next.</p>
-            </div>
-          )}
-        </Card>
-      </div>
-    </>
-  );
+  const l = useAcademicLearner(); const { topic } = Route.useSearch(); const navigate = useNavigate(); const [courseId, setCourseId] = useState("ds"); const marker = useId().replace(/:/g, "");
+  const selectedCourse = l.courses.find(c => c.topicIds.includes(topic ?? "")) ?? l.courses.find(c => c.id === courseId) ?? l.courses[0];
+  const ids = [...new Set((selectedCourse?.topicIds ?? []).flatMap(id => [...ancestors(catalog, id).reverse(), id]))];
+  // Topological placement remains independent of the academic discipline.
+  const ordered: string[] = []; const seen = new Set<string>();
+  const visit = (id: string) => { if (seen.has(id)) return; seen.add(id); topicById(catalog, id).prereqs.filter(p => ids.includes(p)).forEach(visit); ordered.push(id); };
+  ids.forEach(visit);
+  const positions = Object.fromEntries(ordered.map((id, i) => [id, { x: 85 + i * 140, y: i % 2 === 0 ? 120 : 285 }]));
+  const width = Math.max(650, ordered.length * 140 + 30);
+  const selected = l.topics.find(t => t.id === topic) ?? l.topics.find(t => t.id === l.next?.topicId) ?? l.topics[0];
+  const gap = l.gaps.find(g => g.topicId === selected?.id);
+  return <><PageHeading title="Knowledge Map" description={`${selectedCourse?.title ?? "Your courses"} · Prerequisites connect the concepts behind your learning goals.`} action={<label className="min-w-48 text-xs text-muted-foreground">Course<select aria-label="Map course" className={fieldClass} value={selectedCourse?.id ?? ""} onChange={e => { setCourseId(e.target.value); navigate({ to: "/app/map", search: {} }); }}>{l.courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>} />
+  <div className="mb-5 flex flex-wrap gap-x-5 gap-y-2">{Object.values(statusMeta).map(m => <span key={m.label} className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className={cn("size-2 rounded-full", m.bg)} />{m.label}</span>)}</div>
+  <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_300px]"><section className="min-w-0"><div className="overflow-x-auto rounded-lg border border-border bg-surface"><div className="relative h-[420px]" style={{ width }}><svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${width} 420`}><defs><marker id={marker} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="var(--muted-foreground)" /></marker></defs>{ordered.flatMap(id => topicById(catalog, id).prereqs.map(p => { const a = positions[p], b = positions[id]; if (!a || !b) return null; const active = id === selected?.id || p === selected?.id; return <line key={`${p}-${id}`} x1={a.x + 28} y1={a.y} x2={b.x - 34} y2={b.y} stroke={active ? "var(--primary)" : "var(--muted-foreground)"} strokeOpacity={active ? 1 : 0.35} strokeWidth={active ? 2 : 1} strokeDasharray={weakPrereqs(catalog, id, l.profile.mastery).includes(p) ? "5 5" : undefined} markerEnd={`url(#${marker})`} />; }))}</svg>{ordered.map(id => { const t = topicById(catalog, id), pos = positions[id], st = statusOf(catalog, id, l.profile.mastery), meta = statusMeta[st]; if (!pos) return null; return <Button key={id} variant="ghost" aria-label={`${t.title}, ${l.profile.mastery[id] ?? 0}% mastery`} onClick={() => navigate({ to: "/app/map", search: { topic: id } })} className="absolute h-auto w-28 -translate-x-1/2 -translate-y-7 flex-col gap-3 whitespace-normal p-0 hover:bg-transparent" style={{ left: pos.x, top: pos.y }}><span className={cn("grid size-14 place-items-center rounded-full border-2 bg-background font-display text-sm", meta.ring, selected?.id === id && "ring-4 ring-primary/20", meta.color)}>{st === "mastered" ? <Check className="size-5" /> : st === "locked" ? <Lock className="size-4" /> : `${l.profile.mastery[id] ?? 0}%`}</span><span className="text-center text-xs leading-relaxed text-foreground">{t.title}</span></Button>; })}</div></div><div className="mt-6 border-y border-border py-5"><h2 className="text-sm font-semibold">Goal dependency chain</h2><div className="mt-3 flex flex-wrap items-center gap-2 text-xs">{l.profile.goalIds.flatMap(id => [...ancestors(catalog, id).reverse().filter(p => (l.profile.mastery[p] ?? 0) < 70), id]).map((id, i) => <span key={`${id}-${i}`} className="flex items-center gap-2">{i > 0 && <ArrowRight className="size-3 text-muted-foreground" />}<Link to="/app/map" search={{ topic: id }} className="text-primary">{topicById(catalog, id).title}</Link></span>)}</div></div></section>
+  {selected && <aside className="min-w-0 border-t border-border pt-5 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0"><Status id={selected.id} /><h2 className="mt-3 text-xl font-semibold">{selected.title}</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{selected.description}</p><div className="mb-2 mt-5 flex justify-between text-xs"><span>Concept mastery</span><span>{l.profile.mastery[selected.id] ?? 0}%</span></div><ProgressBar value={l.profile.mastery[selected.id] ?? 0} /><h3 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Prerequisites</h3><div className="mt-2 divide-y divide-border">{selected.prereqs.length ? selected.prereqs.map(p => <Link key={p} to="/app/map" search={{ topic: p }} className="flex justify-between gap-3 py-3 text-xs"><span>{topicById(catalog, p).title}</span><span className={(l.profile.mastery[p] ?? 0) < 70 ? "text-warning" : "text-success"}>{l.profile.mastery[p] ?? 0}%</span></Link>) : <p className="py-3 text-xs text-muted-foreground">Foundation concept · no prerequisites</p>}</div>{gap && <div className="mt-5 border-l-2 border-warning pl-4"><h3 className="text-xs font-semibold text-warning">{gap.roots.length ? "Missing foundation" : "Root gap detected"}</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{gap.explanation}</p></div>}<h3 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Subtopics</h3><ul className="mt-3 space-y-2 text-xs">{selected.subtopics.map(s => <li key={s.id}>{s.title}</li>)}</ul><div className="mt-6"><LessonButton topicId={selected.id} disabled={weakPrereqs(catalog, selected.id, l.profile.mastery).length > 0} /></div><Button asChild variant="link" className="mt-2 px-0"><Link to="/app/roadmap">View personalized path<ArrowRight /></Link></Button></aside>}</div></>;
 }

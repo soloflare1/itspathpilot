@@ -14,6 +14,10 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
 import { Route as AppAssessmentsRouteImport } from './routes/app.assessments'
+import { Route as AppAssistantRouteImport } from './routes/app.assistant'
+import { Route as AppCodingRouteImport } from './routes/app.coding'
+import { Route as AppDnaRouteImport } from './routes/app.dna'
+import { Route as AppGroupsRouteImport } from './routes/app.groups'
 import { Route as AppMapRouteImport } from './routes/app.map'
 import { Route as AppRoadmapRouteImport } from './routes/app.roadmap'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
@@ -43,6 +47,26 @@ const AppAssessmentsRoute = AppAssessmentsRouteImport.update({
   path: '/assessments',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAssistantRoute = AppAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCodingRoute = AppCodingRouteImport.update({
+  id: '/coding',
+  path: '/coding',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDnaRoute = AppDnaRouteImport.update({
+  id: '/dna',
+  path: '/dna',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGroupsRoute = AppGroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMapRoute = AppMapRouteImport.update({
   id: '/map',
   path: '/map',
@@ -64,6 +88,10 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/assessments': typeof AppAssessmentsRoute
+  '/app/assistant': typeof AppAssistantRoute
+  '/app/coding': typeof AppCodingRoute
+  '/app/dna': typeof AppDnaRoute
+  '/app/groups': typeof AppGroupsRoute
   '/app/map': typeof AppMapRoute
   '/app/roadmap': typeof AppRoadmapRoute
   '/app/settings': typeof AppSettingsRoute
@@ -73,6 +101,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/assessments': typeof AppAssessmentsRoute
+  '/app/assistant': typeof AppAssistantRoute
+  '/app/coding': typeof AppCodingRoute
+  '/app/dna': typeof AppDnaRoute
+  '/app/groups': typeof AppGroupsRoute
   '/app/map': typeof AppMapRoute
   '/app/roadmap': typeof AppRoadmapRoute
   '/app/settings': typeof AppSettingsRoute
@@ -84,6 +116,10 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/assessments': typeof AppAssessmentsRoute
+  '/app/assistant': typeof AppAssistantRoute
+  '/app/coding': typeof AppCodingRoute
+  '/app/dna': typeof AppDnaRoute
+  '/app/groups': typeof AppGroupsRoute
   '/app/map': typeof AppMapRoute
   '/app/roadmap': typeof AppRoadmapRoute
   '/app/settings': typeof AppSettingsRoute
@@ -96,6 +132,10 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/analytics'
     | '/app/assessments'
+    | '/app/assistant'
+    | '/app/coding'
+    | '/app/dna'
+    | '/app/groups'
     | '/app/map'
     | '/app/roadmap'
     | '/app/settings'
@@ -105,6 +145,10 @@ export interface FileRouteTypes {
     | '/'
     | '/app/analytics'
     | '/app/assessments'
+    | '/app/assistant'
+    | '/app/coding'
+    | '/app/dna'
+    | '/app/groups'
     | '/app/map'
     | '/app/roadmap'
     | '/app/settings'
@@ -115,6 +159,10 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/analytics'
     | '/app/assessments'
+    | '/app/assistant'
+    | '/app/coding'
+    | '/app/dna'
+    | '/app/groups'
     | '/app/map'
     | '/app/roadmap'
     | '/app/settings'
@@ -163,6 +211,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAssessmentsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/assistant': {
+      id: '/app/assistant'
+      path: '/assistant'
+      fullPath: '/app/assistant'
+      preLoaderRoute: typeof AppAssistantRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/coding': {
+      id: '/app/coding'
+      path: '/coding'
+      fullPath: '/app/coding'
+      preLoaderRoute: typeof AppCodingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/dna': {
+      id: '/app/dna'
+      path: '/dna'
+      fullPath: '/app/dna'
+      preLoaderRoute: typeof AppDnaRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/groups': {
+      id: '/app/groups'
+      path: '/groups'
+      fullPath: '/app/groups'
+      preLoaderRoute: typeof AppGroupsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/map': {
       id: '/app/map'
       path: '/map'
@@ -190,6 +266,10 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAnalyticsRoute: typeof AppAnalyticsRoute
   AppAssessmentsRoute: typeof AppAssessmentsRoute
+  AppAssistantRoute: typeof AppAssistantRoute
+  AppCodingRoute: typeof AppCodingRoute
+  AppDnaRoute: typeof AppDnaRoute
+  AppGroupsRoute: typeof AppGroupsRoute
   AppMapRoute: typeof AppMapRoute
   AppRoadmapRoute: typeof AppRoadmapRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -199,6 +279,10 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAnalyticsRoute: AppAnalyticsRoute,
   AppAssessmentsRoute: AppAssessmentsRoute,
+  AppAssistantRoute: AppAssistantRoute,
+  AppCodingRoute: AppCodingRoute,
+  AppDnaRoute: AppDnaRoute,
+  AppGroupsRoute: AppGroupsRoute,
   AppMapRoute: AppMapRoute,
   AppRoadmapRoute: AppRoadmapRoute,
   AppSettingsRoute: AppSettingsRoute,

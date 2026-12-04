@@ -1,80 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
-import { Clock, Signal, Lock, CheckCircle2, CircleDot, AlertTriangle } from "lucide-react";
-import { topics, topicById, statusMeta, type Topic, type NodeStatus } from "@/lib/data";
-import { useStore, studyTopic } from "@/lib/store";
-import { PageHeader, Bar } from "@/components/pp/ui";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-
-export const Route = createFileRoute("/app/roadmap")({
-  head: () => ({ meta: [{ title: "My Roadmap — PathPilot" }, { name: "description", content: "Your personalized, prerequisite-ordered learning roadmap." }, { property: "og:title", content: "My Roadmap — PathPilot" }, { property: "og:description", content: "Follow the path built around your knowledge." }] }),
-  component: Roadmap,
-});
-
-const icons: Record<NodeStatus, typeof Lock> = { mastered: CheckCircle2, progress: CircleDot, improve: AlertTriangle, locked: Lock };
-const filters = ["all", "mastered", "progress", "improve", "locked"] as const;
-
+import { Lock, Check, ArrowRight, GitCompareArrows } from "lucide-react";
+import { catalog } from "@/lib/academic/catalog";
+import { useAcademicLearner } from "@/lib/academic/store";
+import { topicById } from "@/lib/academic/engine";
+import { pageMeta } from "@/lib/academic/meta";
+import { Button } from "@/components/ui/button";
+import { PageHeading, ProgressBar, LessonButton, Empty } from "@/components/academic/ui";
+export const Route = createFileRoute("/app/roadmap")({ head: () => pageMeta("My Roadmap", "A goal-focused path that changes with your assessment results and prerequisite readiness."), component: Roadmap });
 function Roadmap() {
-  const s = useStore();
-  const [filter, setFilter] = useState<(typeof filters)[number]>("all");
-  const [detail, setDetail] = useState<Topic | null>(null);
-  const list = topics.filter((t) => filter === "all" || s.status[t.id] === filter);
-  const done = topics.filter((t) => s.status[t.id] === "mastered").length;
-
-  return (
-    <>
-      <PageHeader title="My Roadmap" sub={`Mathematics · ${done} of ${topics.length} topics mastered`} />
-      <div className="mb-6 flex flex-wrap gap-2">
-        {filters.map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={cn("rounded-full border px-3.5 py-1.5 text-xs transition", filter === f ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:text-foreground")}>
-            {f === "all" ? "All topics" : statusMeta[f].label}
-          </button>
-        ))}
-      </div>
-      <ol className="relative space-y-4 before:absolute before:left-[19px] before:top-2 before:bottom-2 before:w-px before:bg-border">
-        {list.length === 0 && <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">No topics in this state yet.</p>}
-        {list.map((t) => {
-          const st = s.status[t.id]!; const m = statusMeta[st]; const I = icons[st];
-          return (
-            <li key={t.id} className="relative flex gap-4 animate-in fade-in">
-              <span className={cn("relative z-10 grid size-10 shrink-0 place-items-center rounded-full border-2 bg-background", m.ring)}><I className={cn("size-4", m.color)} /></span>
-              <div className={cn("flex-1 rounded-2xl border border-border bg-card p-5", st === "locked" && "opacity-60")}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2"><h3 className="font-semibold">{t.title}</h3><span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", m.color, "bg-muted")}>{m.label}</span></div>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
-                  </div>
-                  <div className="flex gap-4 text-xs text-muted-foreground"><span className="flex items-center gap-1"><Signal className="size-3.5" />{t.difficulty}</span><span className="flex items-center gap-1"><Clock className="size-3.5" />{t.minutes} min</span></div>
-                </div>
-                <div className="mt-4 flex items-center gap-3"><div className="flex-1"><Bar value={s.mastery[t.id]!} className={m.bg} /></div><span className="w-10 text-right text-xs">{s.mastery[t.id]}%</span></div>
-                <p className="mt-3 text-xs text-muted-foreground">Prerequisites: {t.prereqs.length ? t.prereqs.map((p) => topicById(p).title).join(", ") : "None"}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {st === "mastered" ? (
-                    <button onClick={() => { studyTopic(t.id, 2); toast.success(`Reviewed ${t.title}`); }} className="rounded-lg border border-border px-3.5 py-2 text-xs font-semibold hover:bg-accent">Review Topic</button>
-                  ) : (
-                    <button disabled={st === "locked"} onClick={() => { studyTopic(t.id); toast.success(`Started ${t.title}`, { description: "Lesson completed · +8% mastery (simulated)" }); }} className="rounded-lg bg-brand px-3.5 py-2 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50">{st === "locked" ? "Locked" : "Start Learning"}</button>
-                  )}
-                  <button onClick={() => setDetail(t)} className="rounded-lg px-3.5 py-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground">View Details</button>
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent className="border-border bg-popover">
-          {detail && (<>
-            <DialogHeader><DialogTitle>{detail.title}</DialogTitle><DialogDescription>{detail.description}</DialogDescription></DialogHeader>
-            <div className="grid grid-cols-3 gap-3 text-center">
-              {[["Mastery", `${s.mastery[detail.id]}%`], ["Difficulty", detail.difficulty], ["Time", `${detail.minutes}m`]].map(([k, v]) => <div key={k} className="rounded-lg bg-muted p-3"><p className="text-[11px] text-muted-foreground">{k}</p><p className="mt-1 text-sm font-semibold">{v}</p></div>)}
-            </div>
-            <div className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm">{detail.action}</div>
-            <Link to="/app/map" search={{ topic: detail.id }} className="rounded-lg bg-foreground py-2.5 text-center text-sm font-semibold text-background">Open in Knowledge Map</Link>
-          </>)}
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+  const l = useAcademicLearner(); const [filter, setFilter] = useState("all"); const [compare, setCompare] = useState(false);
+  const list = l.roadmap.filter(r => filter === "all" || (filter === "ready" ? r.kind !== "blocked" && r.kind !== "done" : filter === "blocked" ? r.kind === "blocked" : r.kind === "done"));
+  const change = l.changes[0];
+  return <><PageHeading title="My Roadmap" description={`Goal: ${l.profile.goalIds.map(id => topicById(catalog, id).title).join(", ") || "Build your enrolled course skills"}`} action={<Button variant="outline" disabled={!change} onClick={() => setCompare(!compare)}><GitCompareArrows />{compare ? "Hide changes" : "Compare latest update"}</Button>} />
+  {change && <div className="mb-6 border-l-2 border-success bg-success/5 px-5 py-4"><p className="text-xs font-semibold text-success">Path recalculated</p><p className="mt-1 text-sm">{change.trigger}</p>{compare && <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-xs"><thead className="border-b border-border text-muted-foreground"><tr><th className="py-3">Concept</th><th>Before</th><th>Now</th></tr></thead><tbody>{change.after.map(r => <tr key={r.topicId} className="border-b border-border"><td className="py-3 pr-4">{topicById(catalog, r.topicId).title}</td><td className="pr-4">{change.before.find(b => b.topicId === r.topicId)?.kind ?? "Not enrolled"}</td><td className={change.before.find(b => b.topicId === r.topicId)?.kind !== r.kind ? "text-success" : "text-muted-foreground"}>{r.kind}</td></tr>)}</tbody></table></div>}</div>}
+  <div className="mb-7 inline-flex flex-wrap gap-1 rounded-md border border-border p-1">{[["all", "All steps"], ["ready", "Ready to learn"], ["blocked", "Prerequisites needed"], ["done", "Mastered"]].map(([id, label]) => <Button key={id} size="sm" variant={filter === id ? "secondary" : "ghost"} onClick={() => setFilter(id ?? "all")}>{label}</Button>)}</div>
+  <ol className="max-w-4xl">{list.map((r, i) => { const t = topicById(catalog, r.topicId); return <li key={r.topicId} className="relative flex gap-4 border-b border-border py-6 first:pt-0"><span className={`mt-1 grid size-8 shrink-0 place-items-center rounded-full border text-xs ${r.kind === "done" ? "border-success text-success" : r.kind === "blocked" ? "border-border text-muted-foreground" : "border-primary text-primary"}`}>{r.kind === "blocked" ? <Lock className="size-3" /> : r.kind === "done" ? <Check className="size-4" /> : i + 1}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap justify-between gap-3"><div><span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{r.kind === "blocked" ? "Strengthen prerequisites first" : r.kind}</span><h2 className="mt-1 text-lg font-semibold">{t.title}</h2></div><span className="text-xs text-muted-foreground">{t.minutes} min · {l.profile.mastery[t.id] ?? 0}%</span></div><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{r.reason}</p><div className="mt-4 max-w-md"><ProgressBar value={l.profile.mastery[t.id] ?? 0} /></div><div className="mt-5 flex flex-wrap gap-2"><LessonButton topicId={t.id} label={r.kind === "done" ? "Review concept" : "Start learning"} disabled={r.kind === "blocked"} /><Button asChild variant="ghost" size="sm"><Link to="/app/map" search={{ topic: t.id }}>Concept details<ArrowRight /></Link></Button></div></div></li>; })}</ol>{!list.length && <Empty>No concepts in this category.</Empty>}
+  <div className="mt-8 border-t border-border pt-5 text-xs text-muted-foreground">Readiness: 70% · Mastered: 90% · Goal prerequisites are prioritised before new concepts. Practice and assessments recalculate this path.</div></>;
 }

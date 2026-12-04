@@ -1,107 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ResponsiveContainer, BarChart, Bar as RBar, XAxis, Tooltip, CartesianGrid } from "recharts";
-import { Gauge, CheckCircle2, Flame, Clock, ArrowRight, PlayCircle, BookOpen, ClipboardCheck, RotateCcw, Unlock } from "lucide-react";
-import { toast } from "sonner";
-import { topics, statusMeta, weekly, recentActivity } from "@/lib/data";
-import { useStore, overallMastery, studyTopic } from "@/lib/store";
-import { Card, CardTitle, Bar, PageHeader, tooltipStyle } from "@/components/pp/ui";
-
-export const Route = createFileRoute("/app/")({
-  head: () => ({ meta: [{ title: "Overview — PathPilot" }, { name: "description", content: "Your mastery, streak, and next steps at a glance." }, { property: "og:title", content: "Overview — PathPilot" }, { property: "og:description", content: "Your mastery, streak, and next steps." }] }),
-  component: Overview,
-});
-
-const kindIcon = { lesson: BookOpen, quiz: ClipboardCheck, review: RotateCcw, unlock: Unlock };
-
+import { ArrowRight, Network, Route as RouteIcon, Target } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAcademicLearner } from "@/lib/academic/store";
+import { catalog } from "@/lib/academic/catalog";
+import { topicById } from "@/lib/academic/engine";
+import { pageMeta } from "@/lib/academic/meta";
+import { PageHeading, SectionTitle, ProgressBar, Empty } from "@/components/academic/ui";
+export const Route = createFileRoute("/app/")({ head: () => pageMeta("Overview", "Your courses, knowledge gaps and next academic step, personalised to your profile."), component: Overview });
 function Overview() {
-  const s = useStore();
-  const completed = Object.values(s.status).filter((x) => x === "mastered").length;
-  const mins = weekly.reduce((a, b) => a + b.minutes, 0);
-  const current = topics.find((t) => s.status[t.id] === "progress") ?? topics.find((t) => s.status[t.id] === "improve")!;
-  const next = topics.filter((t) => s.status[t.id] === "improve" || s.status[t.id] === "progress").sort((a, b) => s.mastery[a.id]! - s.mastery[b.id]!);
-
-  const stats = [
-    { icon: Gauge, label: "Overall Mastery", value: `${overallMastery(s)}%`, sub: "+8% this month", c: "text-violet" },
-    { icon: CheckCircle2, label: "Topics Completed", value: `${completed}/${topics.length}`, sub: "Mathematics track", c: "text-success" },
-    { icon: Flame, label: "Learning Streak", value: `${s.streak} days`, sub: "Best: 21 days", c: "text-warning" },
-    { icon: Clock, label: "Weekly Study", value: `${(mins / 60).toFixed(1)} h`, sub: `${Math.round((mins / 315) * 100)}% of 5.25h goal`, c: "text-cyan" },
-  ];
-
-  return (
-    <>
-      <PageHeader title="Welcome back, Aisha" sub="Here's where your learning stands today." right={<Link to="/app/assessments" className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground">Take diagnostic</Link>} />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((x) => (
-          <Card key={x.label}>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">{x.label}<x.icon className={`size-4 ${x.c}`} /></div>
-            <p className="mt-3 font-display text-2xl font-semibold">{x.value}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{x.sub}</p>
-          </Card>
-        ))}
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardTitle title="Knowledge Gap Snapshot" sub="Topic-wise mastery · Mathematics" right={<Link to="/app/map" className="text-xs text-primary hover:underline">Open map</Link>} />
-          <div className="space-y-4">
-            {topics.map((t) => {
-              const st = statusMeta[s.status[t.id]!];
-              return (
-                <div key={t.id}>
-                  <div className="mb-1.5 flex items-center justify-between text-sm"><span>{t.title}</span><span className="flex items-center gap-3"><span className={`text-xs ${st.color}`}>{st.label}</span><span className="w-9 text-right text-xs text-muted-foreground">{s.mastery[t.id]}%</span></span></div>
-                  <Bar value={s.mastery[t.id]!} className={st.bg} />
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-
-        <Card className="relative overflow-hidden">
-          <div className="absolute -right-12 -top-12 size-40 rounded-full bg-primary/20 blur-3xl" />
-          <CardTitle title="Continue Learning" sub="Picked up where you left off" />
-          <span className="grid size-11 place-items-center rounded-xl bg-accent"><PlayCircle className="size-5 text-cyan" /></span>
-          <p className="mt-4 font-semibold">{current.title}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{current.description}</p>
-          <div className="mt-5 mb-2 flex justify-between text-xs"><span className="text-muted-foreground">Progress</span><span>{s.mastery[current.id]}%</span></div>
-          <Bar value={s.mastery[current.id]!} />
-          <button onClick={() => { studyTopic(current.id); toast.success(`Lesson completed: ${current.title}`, { description: "+8% mastery (simulated)" }); }} className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background hover:opacity-90">Continue <ArrowRight className="size-4" /></button>
-        </Card>
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardTitle title="Recommended Next Steps" sub="Ordered by prerequisite impact" />
-          <div className="space-y-2">
-            {next.slice(0, 3).map((t, i) => (
-              <Link key={t.id} to="/app/map" search={{ topic: t.id }} className="flex items-center gap-3 rounded-xl border border-border p-3 transition hover:border-primary/40 hover:bg-accent/40">
-                <span className="grid size-7 place-items-center rounded-lg bg-primary/15 text-xs font-semibold text-primary">{i + 1}</span>
-                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{t.title}</p><p className="text-xs text-muted-foreground">{t.minutes} min · {t.difficulty}</p></div>
-                <ArrowRight className="size-4 text-muted-foreground" />
-              </Link>
-            ))}
-          </div>
-        </Card>
-        <Card>
-          <CardTitle title="Weekly Activity" sub="Minutes studied per day" />
-          <div className="h-52">
-            <ResponsiveContainer>
-              <BarChart data={weekly}><CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--accent)" }} />
-                <RBar dataKey="minutes" fill="var(--violet)" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-        <Card>
-          <CardTitle title="Recent Activity" />
-          <div className="space-y-4">
-            {recentActivity.map((a) => { const I = kindIcon[a.kind as keyof typeof kindIcon]; return (
-              <div key={a.title} className="flex gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted"><I className="size-4 text-muted-foreground" /></span><div><p className="text-sm">{a.title}</p><p className="text-xs text-muted-foreground">{a.time}</p></div></div>
-            ); })}
-          </div>
-        </Card>
-      </div>
-    </>
-  );
+  const l = useAcademicLearner(); const next = l.next ? topicById(catalog, l.next.topicId) : undefined;
+  const goal = l.profile.goalIds.map(id => topicById(catalog, id).title).join(", ");
+  return <><PageHeading title={`Welcome back, ${l.profile.name.split(" ")[0]}`} description={`${catalog.departments.find(d => d.id === l.profile.departmentId)?.name} · Semester ${l.profile.semester}`} action={<Button asChild variant="outline"><Link to="/app/settings">Academic profile<ArrowRight /></Link></Button>} />
+    <div className="mb-9 grid grid-cols-2 gap-y-6 border-y border-border py-6 sm:grid-cols-4">{[["Course mastery", `${l.dna.overall}%`, "Across your enrolled concepts"], ["Root knowledge gaps", `${l.gaps.filter(g => !g.roots.length).length}`, "Foundations to strengthen"], ["Mastered concepts", `${l.dna.distribution.mastered}/${l.topics.length}`, "90% mastery or higher"], ["Assessments completed", `${l.history.length}`, "Evidence recorded on this device"]].map(([label, value, detail]) => <div key={label} className="pr-3"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-2 font-display text-3xl font-semibold">{value}</p><p className="mt-2 text-[11px] text-muted-foreground">{detail}</p></div>)}</div>
+    <div className="grid gap-8 xl:grid-cols-[1.4fr_1fr]"><section><SectionTitle title="Your courses" aside={<span className="text-xs text-muted-foreground">{l.courses.length} enrolled</span>} /><div className="space-y-3">{l.courses.map(c => <Link key={c.id} to="/app/map" search={c.topicIds[0] ? { topic: c.topicIds[0] } : {}} className="block rounded-lg border border-border bg-surface p-5 transition hover:border-primary/50"><div className="mb-4 flex justify-between gap-4"><div><span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{c.code}</span><h3 className="mt-1 text-base font-semibold">{c.title}</h3></div><span className="font-display text-xl">{l.dna.courses.find(d => d.courseId === c.id)?.mastery ?? 0}%</span></div><ProgressBar value={l.dna.courses.find(d => d.courseId === c.id)?.mastery ?? 0} /><div className="mt-3 flex justify-between text-xs text-muted-foreground"><span>{c.topicIds.length} concepts</span><span className="flex items-center gap-1">Explore knowledge map<ArrowRight className="size-3" /></span></div></Link>)}</div></section>
+    <section className="border-l-2 border-primary bg-primary/5 p-6"><span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary"><RouteIcon className="size-4" />Your next best step</span>{next ? <><h2 className="mt-5 text-2xl font-semibold">{next.title}</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{l.next?.reason}</p><div className="mt-6 flex items-center justify-between text-xs"><span>Current mastery</span><span>{l.profile.mastery[next.id] ?? 0}% → 70%</span></div><div className="mt-3"><ProgressBar value={l.profile.mastery[next.id] ?? 0} /></div><Button className="mt-6" asChild><Link to="/app/roadmap">Continue your path<ArrowRight /></Link></Button></> : <><h2 className="mt-5 text-xl font-semibold">Your enrolled concepts are mastered</h2><Button asChild className="mt-5"><Link to="/app/settings">Choose a new learning goal</Link></Button></>}<div className="mt-7 flex gap-2 border-t border-border pt-4"><Target className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><p className="text-xs leading-relaxed text-muted-foreground">Learning goal: <span className="text-foreground">{goal || "Build confidence in enrolled courses"}</span></p></div></section></div>
+    <div className="mt-10 grid gap-8 xl:grid-cols-[1.4fr_1fr]"><section><SectionTitle title="Critical knowledge gaps" aside={<Link to="/app/map" className="text-xs text-primary">Explore all ↗</Link>} />{l.gaps.length ? <div className="divide-y divide-border">{l.gaps.slice(0, 3).map(g => <Link key={g.topicId} to="/app/map" search={{ topic: g.topicId }} className="flex gap-4 py-4"><Network className="mt-1 size-5 shrink-0 text-warning" /><div className="min-w-0"><h3 className="text-sm font-semibold">{topicById(catalog, g.topicId).title}<span className="ml-3 text-xs font-normal text-warning">{l.profile.mastery[g.topicId] ?? 0}%</span></h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{g.explanation}</p></div></Link>)}</div> : <Empty>No gaps below the 70% readiness threshold.</Empty>}</section><section><SectionTitle title="Recent learning activity" />{l.activities.length ? <div className="divide-y divide-border">{l.activities.slice(0, 5).map(a => <div key={a.id} className="py-3"><p className="text-sm">{a.title}</p><p className="mt-1 text-xs text-muted-foreground">{new Date(a.date).toLocaleDateString("en-GB")} · {a.kind}</p></div>)}</div> : <Empty>Your next practice or assessment will appear here.<Button asChild variant="link" className="mt-3 px-0"><Link to="/app/assessments">Take a course diagnostic<ArrowRight /></Link></Button></Empty>}</section></div>
+  </>;
 }
