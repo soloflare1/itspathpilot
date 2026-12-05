@@ -16,6 +16,7 @@ const slides = [
     heading: "Find your gaps.\nFollow your path.",
     description:
       "Bring your courses, knowledge and goals together. Discover what matters next—and learn with direction.",
+    mobilePosition: "72% center",
   },
   {
     image: lab.url,
@@ -24,6 +25,7 @@ const slides = [
     heading: "Strong foundations.\nBigger possibilities.",
     description:
       "From engineering to economics, connect the concepts behind your courses and build understanding that lasts.",
+    mobilePosition: "72% center",
   },
   {
     image: focus.url,
@@ -32,6 +34,7 @@ const slides = [
     heading: "Less guesswork.\nMore progress.",
     description:
       "Turn assessment insights into purposeful practice and a learning roadmap that grows with you.",
+    mobilePosition: "65% center",
   },
 ];
 
@@ -68,8 +71,9 @@ export function HeroSlideshow() {
 
   if (!slide) return null;
 
-  const advance = (n: number) =>
+  const advance = (n: number) => {
     setIndex((i) => (i + n + slides.length) % slides.length);
+  };
 
   return (
     <section
@@ -97,7 +101,7 @@ export function HeroSlideshow() {
         touch.current = null;
       }}
     >
-      {/* DESKTOP BACKGROUND SLIDESHOW - KEEP ORIGINAL DESIGN */}
+      {/* DESKTOP SLIDESHOW - ORIGINAL DESIGN */}
       {slides.map((s, i) => (
         <img
           key={s.image}
@@ -111,23 +115,34 @@ export function HeroSlideshow() {
         />
       ))}
 
-      {/* MOBILE IMAGE */}
-      <div className="relative h-[230px] w-full overflow-hidden bg-[#09051d] sm:hidden">
+      {/* PREMIUM MOBILE IMAGE */}
+      <div className="relative h-[250px] w-full overflow-hidden bg-[#09051d] sm:hidden">
         <img
           key={slide.image}
           src={slide.image}
           alt={slide.alt}
-          className="h-full w-full object-cover object-[72%_center]"
+          style={{ objectPosition: slide.mobilePosition }}
+          className="h-full w-full scale-[1.06] object-cover brightness-110 saturate-[1.08] transition-transform duration-700"
           fetchPriority="high"
         />
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09051d] via-transparent to-transparent" />
+        {/* IMAGE GRADIENT */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09051d] via-[#09051d]/15 to-[#09051d]/10" />
+
+        {/* IMAGE LABEL */}
+        <div className="absolute bottom-5 left-5 z-10">
+          <span className="rounded-full border border-white/20 bg-[#09051d]/50 px-3 py-1.5 text-[10px] font-semibold tracking-wider text-white backdrop-blur-md">
+            PATHPILOT · LEARN WITH DIRECTION
+          </span>
+        </div>
       </div>
 
       {/* HERO CONTENT */}
-      <div className="relative z-10 mx-auto flex h-auto w-full max-w-7xl flex-col justify-center bg-hero-surface px-5 py-8 sm:h-full sm:bg-transparent sm:px-8 sm:py-0 sm:pb-20">
+      <div className="relative z-10 mx-auto flex h-auto w-full max-w-7xl flex-col justify-center bg-hero-surface px-5 pb-8 pt-2 sm:h-full sm:bg-transparent sm:px-8 sm:py-0 sm:pb-20">
+
         <div className="max-w-xl">
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-wide sm:mb-5 sm:text-xs">
+
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] sm:mb-5 sm:text-xs sm:tracking-normal">
             PathPilot / Adaptive learning intelligence
           </p>
 
@@ -135,19 +150,21 @@ export function HeroSlideshow() {
             {slide.label}
           </p>
 
-          <h1 className="whitespace-pre-line text-3xl font-semibold leading-[1.15] sm:text-5xl sm:leading-[1.12] lg:text-6xl">
+          <h1 className="whitespace-pre-line text-[32px] font-semibold leading-[1.13] tracking-tight sm:text-5xl sm:leading-[1.12] sm:tracking-normal lg:text-6xl">
             {slide.heading}
           </h1>
 
-          <p className="mt-5 max-w-md text-sm leading-7 text-hero-muted sm:mt-6 sm:text-lg">
+          <p className="mt-5 max-w-md text-[14px] leading-7 text-hero-muted sm:mt-6 sm:text-lg">
             {slide.description}
           </p>
 
+          {/* ACTION BUTTONS */}
           <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
+
             <Button
               asChild
               size="lg"
-              className="bg-background text-foreground hover:bg-secondary"
+              className="bg-background text-foreground shadow-lg shadow-purple-950/20 hover:bg-secondary"
             >
               <Link to="/app/settings">
                 Start your journey
@@ -166,15 +183,19 @@ export function HeroSlideshow() {
                 <ArrowRight />
               </Link>
             </Button>
+
           </div>
         </div>
       </div>
 
       {/* SLIDESHOW CONTROLS */}
       <div className="relative z-10 sm:absolute sm:inset-x-0 sm:bottom-0">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:gap-4 sm:px-8 sm:py-6">
+
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 pb-5 pt-1 sm:gap-4 sm:px-8 sm:py-6">
+
           {/* SLIDE INDICATORS */}
           <div className="flex items-center gap-1 sm:gap-3">
+
             <span className="mr-1 whitespace-nowrap font-mono text-[11px] text-hero-muted sm:text-xs">
               0{index + 1} / 03
             </span>
@@ -196,10 +217,12 @@ export function HeroSlideshow() {
                 />
               </Button>
             ))}
+
           </div>
 
-          {/* NAVIGATION */}
+          {/* PREVIOUS / PAUSE / NEXT */}
           <div className="flex shrink-0 gap-0">
+
             <Button
               variant="ghost"
               size="icon"
@@ -234,6 +257,7 @@ export function HeroSlideshow() {
             >
               <ArrowRight />
             </Button>
+
           </div>
         </div>
       </div>
