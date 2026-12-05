@@ -5,6 +5,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* =========================================
+   TAILWIND THEME CONFIGURATION
+========================================= */
+
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
@@ -17,33 +21,44 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
   --color-cyan: var(--cyan);
   --color-violet: var(--violet);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-surface: var(--surface);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -52,16 +67,109 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-surface: var(--hero-surface);
 }
 
-/* =================================
-   MIDNIGHT PURPLE THEME
-================================= */
+/* =========================================
+   LIGHT MODE - PREMIUM PURPLE
+========================================= */
 
 :root {
-  --radius: 0.65rem;
+  --radius: 0.75rem;
 
-  /* Main Colors */
+  /* Main */
+  --background: #fbfaff;
+  --foreground: #211a2e;
+
+  /* Surfaces */
+  --surface: #f5f1fb;
+  --card: #ffffff;
+  --card-foreground: #211a2e;
+
+  --popover: #ffffff;
+  --popover-foreground: #211a2e;
+
+  /* Brand Purple */
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+
+  --violet: #9333ea;
+  --cyan: #6366f1;
+
+  /* Status */
+  --success: #059669;
+  --warning: #d97706;
+
+  /* Secondary */
+  --secondary: #eee8f8;
+  --secondary-foreground: #302044;
+
+  --muted: #f1edf7;
+  --muted-foreground: #6b6178;
+
+  --accent: #eee5ff;
+  --accent-foreground: #6d28d9;
+
+  /* Destructive */
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  /* Borders */
+  --border: #e5deef;
+  --input: #ded5ea;
+  --ring: #9333ea;
+
+  /* Charts */
+  --chart-1: #9333ea;
+  --chart-2: #6366f1;
+  --chart-3: #c026d3;
+  --chart-4: #d97706;
+  --chart-5: #059669;
+
+  /* Sidebar */
+  --sidebar: #f8f5fd;
+  --sidebar-foreground: #211a2e;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eee5ff;
+  --sidebar-accent-foreground: #6d28d9;
+  --sidebar-border: #e5deef;
+  --sidebar-ring: #9333ea;
+
+  /* Gradient */
+  --gradient-brand: linear-gradient(
+    120deg,
+    #a855f7 0%,
+    #9333ea 50%,
+    #6d28d9 100%
+  );
+
+  /* Glow */
+  --shadow-glow:
+    0 12px 35px -15px rgba(147, 51, 234, 0.35);
+
+  /* Hero stays dark in both themes */
+  --hero-foreground: #ffffff;
+  --hero-muted: #e1d2ff;
+  --hero-surface: #09051d;
+
+  --hero-scrim: linear-gradient(
+    90deg,
+    rgba(9, 5, 29, 0.97) 0%,
+    rgba(9, 5, 29, 0.88) 35%,
+    rgba(9, 5, 29, 0.48) 65%,
+    rgba(9, 5, 29, 0.08) 100%
+  );
+}
+
+/* =========================================
+   DARK MODE - MIDNIGHT PURPLE
+========================================= */
+
+.dark {
   --background: #09051d;
   --foreground: #f8f5ff;
 
@@ -72,13 +180,14 @@
   --popover: #190f30;
   --popover-foreground: #f8f5ff;
 
-  /* Neon Purple Primary */
-  --primary: #9333ea;
+  /* Purple */
+  --primary: #b36bff;
   --primary-foreground: #ffffff;
 
-  /* Accent Colors */
-  --violet: #a855f7;
+  --violet: #c084fc;
   --cyan: #a78bfa;
+
+  /* Status */
   --success: #34d399;
   --warning: #fbbf24;
 
@@ -118,7 +227,7 @@
   --sidebar-border: #392653;
   --sidebar-ring: #a855f7;
 
-  /* Brand Gradient */
+  /* Gradient */
   --gradient-brand: linear-gradient(
     120deg,
     #c026d3 0%,
@@ -126,7 +235,7 @@
     #6d28d9 100%
   );
 
-  /* Purple Glow */
+  /* Glow */
   --shadow-glow:
     0 12px 40px -12px rgba(168, 85, 247, 0.55);
 
@@ -144,78 +253,9 @@
   );
 }
 
-/* =================================
-   DARK MODE
-================================= */
-
-.dark {
-  --background: #09051d;
-  --foreground: #f8f5ff;
-
-  --surface: #130c29;
-  --card: #190f30;
-  --card-foreground: #f8f5ff;
-
-  --popover: #190f30;
-  --popover-foreground: #f8f5ff;
-
-  --primary: #a855f7;
-  --primary-foreground: #ffffff;
-
-  --secondary: #21143b;
-  --secondary-foreground: #f8f5ff;
-
-  --muted: #211735;
-  --muted-foreground: #b9accf;
-
-  --accent: #2a1749;
-  --accent-foreground: #d8b4fe;
-
-  --border: #392653;
-  --input: #302044;
-  --ring: #a855f7;
-
-  --cyan: #a78bfa;
-  --violet: #c084fc;
-
-  --success: #34d399;
-  --warning: #fbbf24;
-
-  --sidebar: #0e0820;
-  --sidebar-foreground: #f8f5ff;
-  --sidebar-primary: #a855f7;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #25133f;
-  --sidebar-accent-foreground: #e9d5ff;
-  --sidebar-border: #392653;
-  --sidebar-ring: #a855f7;
-
-  --gradient-brand: linear-gradient(
-    120deg,
-    #c026d3 0%,
-    #9333ea 50%,
-    #6d28d9 100%
-  );
-
-  --shadow-glow:
-    0 12px 40px -12px rgba(168, 85, 247, 0.55);
-
-  --hero-foreground: #ffffff;
-  --hero-muted: #d8c3ff;
-  --hero-surface: #09051d;
-
-  --hero-scrim: linear-gradient(
-    90deg,
-    rgba(9, 5, 29, 0.98) 0%,
-    rgba(9, 5, 29, 0.90) 35%,
-    rgba(9, 5, 29, 0.55) 65%,
-    rgba(9, 5, 29, 0.12) 100%
-  );
-}
-
-/* =================================
+/* =========================================
    BASE STYLES
-================================= */
+========================================= */
 
 @layer base {
   * {
@@ -231,6 +271,7 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -240,11 +281,20 @@
     font-family: var(--font-display);
     letter-spacing: 0;
   }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    max-width: 100%;
+  }
 }
 
-/* =================================
+/* =========================================
    GLASS EFFECT
-================================= */
+========================================= */
 
 @utility glass {
   background: color-mix(
@@ -254,19 +304,21 @@
   );
 
   backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
   border: 1px solid var(--border);
 }
 
-/* =================================
+/* =========================================
    GRADIENT TEXT
-================================= */
+========================================= */
 
 @utility text-gradient {
   background: linear-gradient(
     90deg,
     #e879f9,
-    #c084fc,
-    #818cf8
+    #a855f7,
+    #6366f1
   );
 
   -webkit-background-clip: text;
@@ -274,27 +326,25 @@
   color: transparent;
 }
 
-/* =================================
+/* =========================================
    BRAND BACKGROUND
-================================= */
+========================================= */
 
 @utility bg-brand {
   background: var(--gradient-brand);
 }
 
-/* =================================
+/* =========================================
    PURPLE GLOW
-================================= */
+========================================= */
 
 @utility shadow-glow {
-  box-shadow:
-    0 0 20px rgba(168, 85, 247, 0.25),
-    0 0 45px rgba(192, 38, 211, 0.15);
+  box-shadow: var(--shadow-glow);
 }
 
-/* =================================
+/* =========================================
    GRID BACKGROUND
-================================= */
+========================================= */
 
 @utility grid-bg {
   background-image:
@@ -310,9 +360,9 @@
   );
 }
 
-/* =================================
+/* =========================================
    FLOAT ANIMATION
-================================= */
+========================================= */
 
 @keyframes float {
   0%,
@@ -329,9 +379,9 @@
   animation: float 6s ease-in-out infinite;
 }
 
-/* =================================
+/* =========================================
    DASH ANIMATION
-================================= */
+========================================= */
 
 @keyframes dash {
   to {
@@ -343,101 +393,203 @@
   animation: dash 1.2s linear infinite;
 }
 
-/* =================================
-   HERO SECTION
-================================= */
+/* =========================================
+   DESKTOP HERO
+========================================= */
 
 .home-hero {
+  position: relative;
   height: min(720px, 78svh);
   min-height: 530px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--hero-surface);
+  color: var(--hero-foreground);
 }
 
 .home-hero::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: var(--hero-scrim);
   pointer-events: none;
 }
 
-/* =================================
-   HERO THEME COLORS
-================================= */
+/* Hero image layers */
 
-@theme inline {
-  --color-hero-foreground: var(--hero-foreground);
-  --color-hero-muted: var(--hero-muted);
-  --color-hero-surface: var(--hero-surface);
+.home-hero > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% center;
 }
 
-/* =================================
-   RESPONSIVE DESIGN
-================================= */
+/* Hero content */
 
-@media (max-width: 640px) {
+.home-hero > .relative {
+  position: relative;
+  z-index: 10;
+}
+
+/* Hero controls */
+
+.home-hero > .absolute {
+  z-index: 10;
+}
+
+/* =========================================
+   TABLET RESPONSIVE HERO
+========================================= */
+
+@media (min-width: 768px) and (max-width: 1024px) {
   .home-hero {
-    height: 650px;
-    min-height: 0;
-    max-height: none;
+    height: min(680px, 78svh);
+    min-height: 500px;
+  }
+
+  .home-hero > img {
+    object-position: 62% center;
   }
 
   .home-hero::after {
     background: linear-gradient(
       90deg,
-      var(--hero-surface),
-      color-mix(
-        in oklab,
-        var(--hero-surface) 65%,
-        transparent
-      )
+      rgba(9, 5, 29, 0.97) 0%,
+      rgba(9, 5, 29, 0.82) 42%,
+      rgba(9, 5, 29, 0.25) 100%
     );
   }
 }
 
-/* =================================
-   ACCESSIBILITY
-================================= */
+/* =========================================
+   MOBILE HERO
+   IMAGE ON TOP, CONTENT BELOW
+========================================= */
+
+@media (max-width: 767px) {
+  .home-hero {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* All three slideshow images occupy
+     the same dedicated image area */
+
+  .home-hero > img {
+    inset: 0 0 auto !important;
+    width: 100%;
+    height: clamp(230px, 60vw, 340px) !important;
+    object-fit: cover;
+    object-position: center center !important;
+  }
+
+  /* Mobile image gradient */
+
+  .home-hero::after {
+    display: block;
+    inset: 0 0 auto;
+    height: clamp(230px, 60vw, 340px);
+
+    background: linear-gradient(
+      180deg,
+      rgba(9, 5, 29, 0.02) 0%,
+      rgba(9, 5, 29, 0.08) 55%,
+      rgba(9, 5, 29, 0.65) 85%,
+      #09051d 100%
+    );
+  }
+
+  /* Text section below image */
+
+  .home-hero > .relative {
+    height: auto !important;
+    min-height: 0;
+
+    margin-top: clamp(230px, 60vw, 340px);
+
+    padding: 1.75rem 1.25rem 6.5rem !important;
+
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Better mobile typography */
+
+  .home-hero h1 {
+    font-size: clamp(2rem, 7vw, 2.8rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+
+  .home-hero > .relative > div {
+    max-width: 100%;
+  }
+
+  .home-hero p {
+    overflow-wrap: break-word;
+  }
+
+  /* Mobile buttons */
+
+  .home-hero .mt-8 {
+    gap: 0.5rem;
+  }
+
+  /* Bottom slideshow controls */
+
+  .home-hero > .absolute {
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .home-hero > .absolute > div {
+    padding: 0.75rem 1.25rem 1rem;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 380px) {
+  .home-hero > .relative {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .home-hero h1 {
+    font-size: 1.9rem;
+  }
+
+  .home-hero > .absolute > div {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 
   html {
     scroll-behavior: auto;
   }
 }
-
-
-
-/* =================================
-   PATHPILOT RESPONSIVE HERO
-================================= */
-
-@media (max-width: 639px) {
-  .home-hero {
-    height: auto;
-    min-height: 0;
-    max-height: none;
-  }
-
-  .home-hero::after {
-    display: none;
-  }
-}
-
-/* Preserve original desktop composition */
-@media (min-width: 640px) {
-  .home-hero {
-    height: min(720px, 78svh);
-    min-height: 530px;
-  }
-
-  .home-hero::after {
-    display: block;
-  }
-}
-
