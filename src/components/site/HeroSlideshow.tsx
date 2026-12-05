@@ -57,10 +57,9 @@ export function HeroSlideshow() {
   useEffect(() => {
     if (paused || hovered || reduced) return;
 
-    const timer = window.setInterval(
-      () => setIndex((i) => (i + 1) % slides.length),
-      6500
-    );
+    const timer = window.setInterval(() => {
+      setIndex((i) => (i + 1) % slides.length);
+    }, 6500);
 
     return () => window.clearInterval(timer);
   }, [paused, hovered, reduced]);
@@ -98,7 +97,7 @@ export function HeroSlideshow() {
         touch.current = null;
       }}
     >
-      {/* DESKTOP BACKGROUND SLIDESHOW */}
+      {/* DESKTOP BACKGROUND SLIDESHOW - KEEP ORIGINAL DESIGN */}
       {slides.map((s, i) => (
         <img
           key={s.image}
@@ -113,22 +112,21 @@ export function HeroSlideshow() {
       ))}
 
       {/* MOBILE IMAGE */}
-      <div className="relative h-[280px] w-full overflow-hidden bg-hero-surface sm:hidden">
+      <div className="relative h-[230px] w-full overflow-hidden bg-[#09051d] sm:hidden">
         <img
+          key={slide.image}
           src={slide.image}
           alt={slide.alt}
           className="h-full w-full object-cover object-[72%_center]"
           fetchPriority="high"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09051d] via-transparent to-[#09051d]/10 pointer-events-none" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09051d] via-transparent to-transparent" />
       </div>
 
       {/* HERO CONTENT */}
       <div className="relative z-10 mx-auto flex h-auto w-full max-w-7xl flex-col justify-center bg-hero-surface px-5 py-8 sm:h-full sm:bg-transparent sm:px-8 sm:py-0 sm:pb-20">
-
         <div className="max-w-xl">
-
           <p className="mb-4 text-[11px] font-semibold uppercase tracking-wide sm:mb-5 sm:text-xs">
             PathPilot / Adaptive learning intelligence
           </p>
@@ -146,7 +144,6 @@ export function HeroSlideshow() {
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
-
             <Button
               asChild
               size="lg"
@@ -169,19 +166,15 @@ export function HeroSlideshow() {
                 <ArrowRight />
               </Link>
             </Button>
-
           </div>
         </div>
       </div>
 
       {/* SLIDESHOW CONTROLS */}
       <div className="relative z-10 sm:absolute sm:inset-x-0 sm:bottom-0">
-
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:gap-4 sm:px-8 sm:py-6">
-
           {/* SLIDE INDICATORS */}
           <div className="flex items-center gap-1 sm:gap-3">
-
             <span className="mr-1 whitespace-nowrap font-mono text-[11px] text-hero-muted sm:text-xs">
               0{index + 1} / 03
             </span>
@@ -203,12 +196,10 @@ export function HeroSlideshow() {
                 />
               </Button>
             ))}
-
           </div>
 
-          {/* SLIDE NAVIGATION */}
+          {/* NAVIGATION */}
           <div className="flex shrink-0 gap-0">
-
             <Button
               variant="ghost"
               size="icon"
@@ -243,24 +234,9 @@ export function HeroSlideshow() {
             >
               <ArrowRight />
             </Button>
-
           </div>
         </div>
       </div>
     </section>
   );
 }
-
-/* Mobile Hero Responsive */
-@media (max-width: 640px) {
-  .home-hero {
-    height: auto;
-    min-height: 0;
-    max-height: none;
-  }
-
-  .home-hero::after {
-    display: none;
-  }
-}
-
