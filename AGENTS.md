@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,16 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Academic application architecture
+
 - Keep the academic catalog, pure learning engine and client-only persistent store separate; the engine accepts catalog data rather than department identifiers, so new disciplines require data rather than page rewrites.
 - All academic workspace routes read the same learner store; assessment and practice updates recalculate recommendations, gaps and roadmap comparisons together to prevent divergent module state.
 - Preserve the legacy prototype modules only for backward-compatible source content; new academic screens use the configurable catalog and never the old Mathematics-only store.
+
+## Website presentation
+
+- Keep public website navigation and feature content in shared browser-safe site modules, with distinct content routes; this prevents inconsistent product descriptions and broken mobile navigation.
+- Use one photo slideshow for the homepage with device-local controls and no API dependency; the website remains functional without a learning backend.

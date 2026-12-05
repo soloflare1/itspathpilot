@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as FutureRouteImport } from './routes/future'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
 import { Route as AppAssessmentsRouteImport } from './routes/app.assessments'
@@ -30,6 +33,21 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturesRoute = FeaturesRouteImport.update({
+  id: '/features',
+  path: '/features',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FutureRoute = FutureRouteImport.update({
+  id: '/future',
+  path: '/future',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -86,6 +104,9 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/features': typeof FeaturesRoute
+  '/future': typeof FutureRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/assessments': typeof AppAssessmentsRoute
   '/app/assistant': typeof AppAssistantRoute
@@ -99,6 +120,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/features': typeof FeaturesRoute
+  '/future': typeof FutureRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/assessments': typeof AppAssessmentsRoute
   '/app/assistant': typeof AppAssistantRoute
@@ -114,6 +138,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/features': typeof FeaturesRoute
+  '/future': typeof FutureRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/assessments': typeof AppAssessmentsRoute
   '/app/assistant': typeof AppAssistantRoute
@@ -130,6 +157,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/features'
+    | '/future'
+    | '/how-it-works'
     | '/app/analytics'
     | '/app/assessments'
     | '/app/assistant'
@@ -143,6 +173,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/features'
+    | '/future'
+    | '/how-it-works'
     | '/app/analytics'
     | '/app/assessments'
     | '/app/assistant'
@@ -157,6 +190,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/features'
+    | '/future'
+    | '/how-it-works'
     | '/app/analytics'
     | '/app/assessments'
     | '/app/assistant'
@@ -172,6 +208,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  FeaturesRoute: typeof FeaturesRoute
+  FutureRoute: typeof FutureRoute
+  HowItWorksRoute: typeof HowItWorksRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -188,6 +227,27 @@ declare module '@tanstack/react-router' {
       path: '/app'
       fullPath: '/app'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/features': {
+      id: '/features'
+      path: '/features'
+      fullPath: '/features'
+      preLoaderRoute: typeof FeaturesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/future': {
+      id: '/future'
+      path: '/future'
+      fullPath: '/future'
+      preLoaderRoute: typeof FutureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -294,6 +354,9 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  FeaturesRoute: FeaturesRoute,
+  FutureRoute: FutureRoute,
+  HowItWorksRoute: HowItWorksRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

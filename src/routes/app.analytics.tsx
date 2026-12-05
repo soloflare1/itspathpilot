@@ -1,87 +1,121 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, RadarChart, PolarGrid, PolarAngleAxis, Radar, BarChart, Bar as RBar, RadialBarChart, RadialBar, PolarRadiusAxis } from "recharts";
-import { TrendingUp, TrendingDown, Target } from "lucide-react";
-import { topics, weekly, subjects, progressOverTime } from "@/lib/data";
-import { useStore, overallMastery } from "@/lib/store";
-import { Card, CardTitle, PageHeader, Bar, tooltipStyle } from "@/components/pp/ui";
-
+import { useAcademicLearner } from "@/lib/academic/store";
+import { catalog } from "@/lib/academic/catalog";
+import { topicById } from "@/lib/academic/engine";
+import { pageMeta } from "@/lib/academic/meta";
+import { PageHeading, SectionTitle, ProgressBar, TopicRows, Empty } from "@/components/academic/ui";
 export const Route = createFileRoute("/app/analytics")({
-  head: () => ({ meta: [{ title: "Learning Analytics — PathPilot" }, { name: "description", content: "Mastery trends, subject performance and learning goals." }, { property: "og:title", content: "Learning Analytics — PathPilot" }, { property: "og:description", content: "See your learning story in data." }] }),
+  head: () =>
+    pageMeta(
+      "Learning Analytics",
+      "Explore your enrolled-course mastery, concept strengths and locally recorded assessment evidence.",
+    ),
   component: Analytics,
 });
-
-const axis = { tickLine: false, axisLine: false, tick: { fill: "var(--muted-foreground)", fontSize: 11 } };
-
 function Analytics() {
-  const s = useStore();
-  const o = overallMastery(s);
-  const ranked = [...topics].filter((t) => s.status[t.id] !== "locked").sort((a, b) => s.mastery[b.id]! - s.mastery[a.id]!);
-  const goals = [
-    { t: "Reach 60% in Linear Equations", v: Math.min(100, Math.round((s.mastery["lin"]! / 60) * 100)) },
-    { t: "Study 5 hours this week", v: 82 },
-    { t: "Complete 2 diagnostics", v: s.lastScore !== null ? 100 : 50 },
-  ];
+  const l = useAcademicLearner();
+  const ranked = [...l.topics].sort(
+    (a, b) => (l.profile.mastery[b.id] ?? 0) - (l.profile.mastery[a.id] ?? 0),
+  );
   return (
     <>
-      <PageHeader title="Learning Analytics" sub="All figures are sample data for demonstration" />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardTitle title="Overall Mastery" sub="Across Mathematics" />
-          <div className="relative h-52">
-            <ResponsiveContainer>
-              <RadialBarChart innerRadius="72%" outerRadius="100%" data={[{ v: o }]} startAngle={90} endAngle={-270}>
-                <PolarRadiusAxis type="number" domain={[0, 100]} tick={false} axisLine={false} />
-                <RadialBar dataKey="v" cornerRadius={20} fill="var(--violet)" background={{ fill: "var(--muted)" }} />
-              </RadialBarChart>
-            </ResponsiveContainer>
-            <div className="absolute inset-0 grid place-items-center"><div className="text-center"><p className="font-display text-4xl font-semibold">{o}%</p><p className="text-xs text-success">+28 pts in 8 weeks</p></div></div>
+      <PageHeading
+        title="Learning Analytics"
+        description="Your course mastery, concept strengths and assessment evidence—all in one view."
+      />
+      <div className="mb-10 grid grid-cols-2 gap-6 border-y border-border py-7 sm:grid-cols-4">
+        {[
+          ["Overall mastery", `${l.dna.overall}%`],
+          ["Courses enrolled", l.courses.length],
+          ["Concepts mastered", l.dna.distribution.mastered],
+          ["Assessments recorded", l.history.length],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <p className="text-xs text-muted-foreground">{label}</p>
+            <p className="mt-3 font-display text-3xl font-semibold">{value}</p>
           </div>
-        </Card>
-        <Card className="lg:col-span-2">
-          <CardTitle title="Learning Progress Over Time" sub="Weekly mastery average" />
-          <div className="h-56">
-            <ResponsiveContainer>
-              <AreaChart data={progressOverTime}>
-                <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--cyan)" stopOpacity={0.4} /><stop offset="100%" stopColor="var(--cyan)" stopOpacity={0} /></linearGradient></defs>
-                <CartesianGrid vertical={false} stroke="var(--border)" /><XAxis dataKey="week" {...axis} /><YAxis {...axis} width={30} />
-                <Tooltip contentStyle={tooltipStyle} /><Area dataKey="mastery" stroke="var(--cyan)" strokeWidth={2} fill="url(#g)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-        <Card>
-          <CardTitle title="Subject-wise Performance" />
-          <div className="h-60">
-            <ResponsiveContainer>
-              <RadarChart data={subjects}><PolarGrid stroke="var(--border)" /><PolarAngleAxis dataKey="subject" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} />
-                <Radar dataKey="score" stroke="var(--violet)" fill="var(--violet)" fillOpacity={0.3} /></RadarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-        <Card className="lg:col-span-2">
-          <CardTitle title="Weekly Learning Activity" sub="Minutes studied vs. 45-min daily goal" />
-          <div className="h-60">
-            <ResponsiveContainer>
-              <BarChart data={weekly}><CartesianGrid vertical={false} stroke="var(--border)" /><XAxis dataKey="day" {...axis} /><YAxis {...axis} width={30} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--accent)" }} />
-                <RBar dataKey="goal" fill="var(--muted)" radius={[6, 6, 0, 0]} /><RBar dataKey="minutes" fill="var(--cyan)" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-        <Card>
-          <CardTitle title="Strongest Topics" right={<TrendingUp className="size-4 text-success" />} />
-          <div className="space-y-3">{ranked.slice(0, 3).map((t) => <div key={t.id}><div className="mb-1 flex justify-between text-sm"><span>{t.title}</span><span className="text-muted-foreground">{s.mastery[t.id]}%</span></div><Bar value={s.mastery[t.id]!} className="bg-success" /></div>)}</div>
-        </Card>
-        <Card>
-          <CardTitle title="Requires Improvement" right={<TrendingDown className="size-4 text-warning" />} />
-          <div className="space-y-3">{ranked.slice(-3).reverse().map((t) => <Link key={t.id} to="/app/map" search={{ topic: t.id }} className="block"><div className="mb-1 flex justify-between text-sm"><span>{t.title}</span><span className="text-muted-foreground">{s.mastery[t.id]}%</span></div><Bar value={s.mastery[t.id]!} className="bg-warning" /></Link>)}</div>
-        </Card>
-        <Card>
-          <CardTitle title="Next Learning Goals" right={<Target className="size-4 text-primary" />} />
-          <div className="space-y-3">{goals.map((g) => <div key={g.t}><div className="mb-1 flex justify-between text-sm"><span>{g.t}</span><span className="text-muted-foreground">{g.v}%</span></div><Bar value={g.v} /></div>)}</div>
-        </Card>
+        ))}
       </div>
+      <div className="grid gap-10 lg:grid-cols-2">
+        <section>
+          <SectionTitle title="Course mastery" />
+          <div className="divide-y divide-border">
+            {l.dna.courses.map((c) => (
+              <div key={c.courseId} className="py-5">
+                <div className="mb-3 flex justify-between gap-4 text-sm">
+                  <span>{l.courses.find((x) => x.id === c.courseId)?.title}</span>
+                  <span className="text-primary">{c.mastery}%</span>
+                </div>
+                <ProgressBar value={c.mastery} />
+              </div>
+            ))}
+          </div>
+        </section>
+        <section>
+          <SectionTitle title="Assessment evidence" />
+          {l.history.length ? (
+            <div className="divide-y divide-border">
+              {[...l.history].reverse().map((h) => (
+                <div key={h.id} className="py-4">
+                  <div className="flex justify-between gap-3 text-sm">
+                    <span>{catalog.assessments.find((a) => a.id === h.assessmentId)?.title}</span>
+                    <span className="shrink-0 text-primary">
+                      {h.score}/{h.total}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {new Date(h.date).toLocaleDateString("en-GB")}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Empty>
+              No assessment evidence yet.
+              <Link to="/app/assessments" className="mt-4 block text-primary">
+                Take a course diagnostic ↗
+              </Link>
+            </Empty>
+          )}
+        </section>
+        <section>
+          <SectionTitle title="Strongest concepts" />
+          <TopicRows ids={ranked.slice(0, 4).map((t) => t.id)} />
+        </section>
+        <section>
+          <SectionTitle title="Foundations to strengthen" />
+          <TopicRows
+            ids={ranked
+              .slice(-4)
+              .reverse()
+              .map((t) => t.id)}
+          />
+        </section>
+      </div>
+      <section className="mt-10 border-t border-border pt-7">
+        <SectionTitle title="Your learning goals" />
+        {l.profile.goalIds.length ? (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {l.profile.goalIds.map((id) => (
+              <div key={id}>
+                <div className="mb-3 flex justify-between gap-4 text-sm">
+                  <span>{topicById(catalog, id).title}</span>
+                  <span>{l.profile.mastery[id] ?? 0}%</span>
+                </div>
+                <ProgressBar value={l.profile.mastery[id] ?? 0} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <Link to="/app/settings" className="text-sm text-primary">
+            Choose your academic goals ↗
+          </Link>
+        )}
+        <p className="mt-8 text-xs leading-6 text-muted-foreground">
+          Starting mastery is illustrative. Assessment and practice evidence reflects your locally
+          recorded actions, not verified academic credentials.
+        </p>
+      </section>
     </>
   );
 }
