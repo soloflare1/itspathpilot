@@ -101,22 +101,22 @@ export function HeroSlideshow() {
         touch.current = null;
       }}
     >
-      {/* DESKTOP SLIDESHOW - ORIGINAL DESIGN */}
+      {/* DESKTOP SLIDESHOW */}
       {slides.map((s, i) => (
         <img
           key={s.image}
           src={s.image}
           alt={s.alt}
           aria-hidden={i !== index}
-          className={`absolute inset-0 hidden h-full w-full object-cover object-[65%_center] transition-opacity duration-700 sm:block ${
+          className={`absolute inset-0 hidden h-full w-full object-cover object-[65%_center] transition-opacity duration-700 md:block ${
             i === index ? "opacity-100" : "opacity-0"
           }`}
           fetchPriority={i === 0 ? "high" : "auto"}
         />
       ))}
 
-      {/* PREMIUM MOBILE IMAGE */}
-      <div className="relative h-[250px] w-full overflow-hidden bg-[#09051d] sm:hidden">
+      {/* MOBILE IMAGE */}
+      <div className="relative h-[250px] w-full overflow-hidden bg-[#09051d] md:hidden">
         <img
           key={slide.image}
           src={slide.image}
@@ -126,10 +126,8 @@ export function HeroSlideshow() {
           fetchPriority="high"
         />
 
-        {/* IMAGE GRADIENT */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09051d] via-[#09051d]/15 to-[#09051d]/10" />
 
-        {/* IMAGE LABEL */}
         <div className="absolute bottom-5 left-5 z-10">
           <span className="rounded-full border border-white/20 bg-[#09051d]/50 px-3 py-1.5 text-[10px] font-semibold tracking-wider text-white backdrop-blur-md">
             PATHPILOT · LEARN WITH DIRECTION
@@ -138,28 +136,28 @@ export function HeroSlideshow() {
       </div>
 
       {/* HERO CONTENT */}
-      <div className="relative z-10 mx-auto flex h-auto w-full max-w-7xl flex-col justify-center bg-hero-surface px-5 pb-8 pt-2 sm:h-full sm:bg-transparent sm:px-8 sm:py-0 sm:pb-20">
+      <div className="relative z-10 mx-auto flex h-auto w-full max-w-7xl flex-col justify-center bg-hero-surface px-5 pb-8 pt-2 md:h-full md:bg-transparent md:px-8 md:py-0 md:pb-20">
 
         <div className="max-w-xl">
 
-          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] sm:mb-5 sm:text-xs sm:tracking-normal">
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.12em] md:mb-5 md:text-xs md:tracking-normal">
             PathPilot / Adaptive learning intelligence
           </p>
 
-          <p className="mb-3 text-sm text-hero-muted sm:mb-4">
+          <p className="mb-3 text-sm text-hero-muted md:mb-4">
             {slide.label}
           </p>
 
-          <h1 className="whitespace-pre-line text-[32px] font-semibold leading-[1.13] tracking-tight sm:text-5xl sm:leading-[1.12] sm:tracking-normal lg:text-6xl">
+          <h1 className="whitespace-pre-line text-[32px] font-semibold leading-[1.13] tracking-tight md:text-5xl md:leading-[1.12] md:tracking-normal lg:text-6xl">
             {slide.heading}
           </h1>
 
-          <p className="mt-5 max-w-md text-[14px] leading-7 text-hero-muted sm:mt-6 sm:text-lg">
+          <p className="mt-5 max-w-md text-[14px] leading-7 text-hero-muted md:mt-6 md:text-lg">
             {slide.description}
           </p>
 
           {/* ACTION BUTTONS */}
-          <div className="mt-7 flex flex-wrap gap-3 sm:mt-8">
+          <div className="mt-7 flex flex-wrap gap-3 md:mt-8">
 
             <Button
               asChild
@@ -189,14 +187,13 @@ export function HeroSlideshow() {
       </div>
 
       {/* SLIDESHOW CONTROLS */}
-      <div className="relative z-10 sm:absolute sm:inset-x-0 sm:bottom-0">
+      <div className="relative z-10 md:absolute md:inset-x-0 md:bottom-0">
 
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 pb-5 pt-1 sm:gap-4 sm:px-8 sm:py-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 pb-5 pt-1 md:gap-4 md:px-8 md:py-6">
 
-          {/* SLIDE INDICATORS */}
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="flex items-center gap-1 md:gap-3">
 
-            <span className="mr-1 whitespace-nowrap font-mono text-[11px] text-hero-muted sm:text-xs">
+            <span className="mr-1 whitespace-nowrap font-mono text-[11px] text-hero-muted md:text-xs">
               0{index + 1} / 03
             </span>
 
@@ -211,7 +208,7 @@ export function HeroSlideshow() {
                 className="h-8 w-8 text-hero-foreground hover:bg-hero-foreground/10"
               >
                 <span
-                  className={`h-0.5 w-5 bg-hero-foreground sm:w-6 ${
+                  className={`h-0.5 w-5 bg-hero-foreground md:w-6 ${
                     i === index ? "opacity-100" : "opacity-35"
                   }`}
                 />
@@ -220,7 +217,6 @@ export function HeroSlideshow() {
 
           </div>
 
-          {/* PREVIOUS / PAUSE / NEXT */}
           <div className="flex shrink-0 gap-0">
 
             <Button
@@ -237,9 +233,7 @@ export function HeroSlideshow() {
               variant="ghost"
               size="icon"
               className="size-9 text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground"
-              aria-label={
-                paused || reduced ? "Play slideshow" : "Pause slideshow"
-              }
+              aria-label={paused || reduced ? "Play slideshow" : "Pause slideshow"}
               onClick={() => {
                 setPaused(!(paused || reduced));
                 setReduced(false);
