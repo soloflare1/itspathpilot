@@ -410,3 +410,34 @@
     scroll-behavior: auto;
   }
 }
+
+
+
+/* =================================
+   PATHPILOT RESPONSIVE HERO
+================================= */
+
+@media (max-width: 639px) {
+  .home-hero {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .home-hero::after {
+    display: none;
+  }
+}
+
+/* Preserve original desktop composition */
+@media (min-width: 640px) {
+  .home-hero {
+    height: min(720px, 78svh);
+    min-height: 530px;
+  }
+
+  .home-hero::after {
+    display: block;
+  }
+}
+
