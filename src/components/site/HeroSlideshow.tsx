@@ -250,3 +250,17 @@ export function HeroSlideshow() {
     </section>
   );
 }
+
+/* Mobile Hero Responsive */
+@media (max-width: 640px) {
+  .home-hero {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .home-hero::after {
+    display: none;
+  }
+}
+
