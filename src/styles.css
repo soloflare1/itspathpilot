@@ -21,23 +21,32 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
   --color-cyan: var(--cyan);
   --color-violet: var(--violet);
   --color-success: var(--success);
@@ -130,7 +139,8 @@
 
   --shadow-glow: 0 12px 35px -15px rgba(147, 51, 234, 0.35);
 
-  /* Hero stays dark in both themes */
+  /* Hero remains dark in light mode */
+
   --hero-foreground: #ffffff;
   --hero-muted: #e1d2ff;
   --hero-surface: #09051d;
@@ -242,12 +252,16 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-display);
     letter-spacing: 0;
   }
 
-  button, a {
+  button,
+  a {
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -278,6 +292,7 @@
     #a855f7,
     #6366f1
   );
+
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -307,8 +322,14 @@
   background-image:
     linear-gradient(var(--border) 1px, transparent 1px),
     linear-gradient(90deg, var(--border) 1px, transparent 1px);
+
   background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
+
+  mask-image: radial-gradient(
+    ellipse at top,
+    black 30%,
+    transparent 75%
+  );
 }
 
 /* =========================================
@@ -373,6 +394,7 @@
 .home-hero > img {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -381,19 +403,19 @@
 
 /* Desktop content */
 
-.home-hero > div:nth-of-type(2) {
+.hero-content {
   position: relative;
   z-index: 10;
 }
 
-/* Desktop slideshow controls */
+/* Desktop controls */
 
-.home-hero > div:nth-of-type(3) {
+.hero-controls {
   z-index: 10;
 }
 
 /* =========================================
-   TABLET RESPONSIVE HERO
+   TABLET HERO
 ========================================= */
 
 @media (min-width: 768px) and (max-width: 1024px) {
@@ -418,7 +440,7 @@
 
 /* =========================================
    MOBILE HERO
-   IMAGE ON TOP, CONTENT BELOW
+   IMAGE FIRST, CONTENT BELOW
 ========================================= */
 
 @media (max-width: 767px) {
@@ -443,12 +465,12 @@
   /* Hide desktop slideshow images */
 
   .home-hero > img {
-    display: none;
+    display: none !important;
   }
 
-  /* Mobile image wrapper - FIRST DIV */
+  /* Mobile image wrapper */
 
-  .home-hero > div:nth-of-type(1) {
+  .hero-mobile-image {
     position: relative;
     display: block;
     flex: none;
@@ -462,28 +484,37 @@
     background: #09051d;
   }
 
-  /* Actual mobile image */
+  /* Mobile image */
 
-  .home-hero > div:nth-of-type(1) > img {
+  .hero-mobile-photo {
     display: block;
     width: 100%;
     height: 100%;
     max-width: none;
     object-fit: cover;
-    transform: scale(1.03);
+    transform: scale(1.04);
   }
 
   /* Mobile image gradient */
 
-  .home-hero > div:nth-of-type(1) > div:first-of-type {
+  .hero-mobile-gradient {
     position: absolute;
     inset: 0;
     pointer-events: none;
   }
 
-  /* Mobile text content - SECOND DIV */
+  /* Mobile image label */
 
-  .home-hero > div:nth-of-type(2) {
+  .hero-mobile-label {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 2;
+  }
+
+  /* Text section */
+
+  .hero-content {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -499,39 +530,41 @@
     z-index: 10;
   }
 
-  .home-hero > div:nth-of-type(2) > div {
+  .hero-content > div {
     width: 100%;
     max-width: 100%;
   }
 
-  /* Mobile typography */
+  /* Typography */
 
-  .home-hero h1 {
+  .hero-content h1 {
     font-size: clamp(30px, 7vw, 42px);
     line-height: 1.13;
     letter-spacing: -0.035em;
   }
 
-  .home-hero p {
+  .hero-content p {
     overflow-wrap: break-word;
   }
 
   /* Description */
 
-  .home-hero > div:nth-of-type(2) h1 + p {
+  .hero-content h1 + p {
     font-size: 14px;
     line-height: 1.8;
   }
 
-  /* Mobile buttons */
+  /* Buttons */
 
-  .home-hero > div:nth-of-type(2) .mt-8 {
+  .hero-content .mt-7,
+  .hero-content .mt-8 {
     margin-top: 24px;
+    gap: 10px;
   }
 
-  /* Mobile controls - THIRD DIV */
+  /* Controls */
 
-  .home-hero > div:nth-of-type(3) {
+  .hero-controls {
     position: relative;
     inset: auto;
     display: block;
@@ -543,45 +576,43 @@
     z-index: 10;
   }
 
-  .home-hero > div:nth-of-type(3) > div {
+  .hero-controls > div {
     width: 100%;
     padding: 0;
   }
 
-  /* Slide indicators */
-
-  .home-hero > div:nth-of-type(3) button {
+  .hero-controls button {
     min-width: 32px;
   }
 }
 
 /* =========================================
-   SMALL MOBILE DEVICES
+   SMALL MOBILE
 ========================================= */
 
 @media (max-width: 380px) {
 
-  .home-hero > div:nth-of-type(1) {
+  .hero-mobile-image {
     height: 245px;
     min-height: 245px;
   }
 
-  .home-hero > div:nth-of-type(2) {
+  .hero-content {
     padding: 26px 18px 22px !important;
   }
 
-  .home-hero h1 {
+  .hero-content h1 {
     font-size: 29px;
   }
 
-  .home-hero > div:nth-of-type(3) {
+  .hero-controls {
     padding-left: 16px;
     padding-right: 16px;
   }
 }
 
 /* =========================================
-   REDUCED MOTION ACCESSIBILITY
+   ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
