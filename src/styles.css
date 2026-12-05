@@ -21,32 +21,23 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
   --color-cyan: var(--cyan);
   --color-violet: var(--violet);
   --color-success: var(--success);
@@ -80,11 +71,9 @@
 :root {
   --radius: 0.75rem;
 
-  /* Main */
   --background: #fbfaff;
   --foreground: #211a2e;
 
-  /* Surfaces */
   --surface: #f5f1fb;
   --card: #ffffff;
   --card-foreground: #211a2e;
@@ -92,18 +81,15 @@
   --popover: #ffffff;
   --popover-foreground: #211a2e;
 
-  /* Brand Purple */
   --primary: #7c3aed;
   --primary-foreground: #ffffff;
 
   --violet: #9333ea;
   --cyan: #6366f1;
 
-  /* Status */
   --success: #059669;
   --warning: #d97706;
 
-  /* Secondary */
   --secondary: #eee8f8;
   --secondary-foreground: #302044;
 
@@ -113,23 +99,19 @@
   --accent: #eee5ff;
   --accent-foreground: #6d28d9;
 
-  /* Destructive */
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  /* Borders */
   --border: #e5deef;
   --input: #ded5ea;
   --ring: #9333ea;
 
-  /* Charts */
   --chart-1: #9333ea;
   --chart-2: #6366f1;
   --chart-3: #c026d3;
   --chart-4: #d97706;
   --chart-5: #059669;
 
-  /* Sidebar */
   --sidebar: #f8f5fd;
   --sidebar-foreground: #211a2e;
   --sidebar-primary: #7c3aed;
@@ -139,7 +121,6 @@
   --sidebar-border: #e5deef;
   --sidebar-ring: #9333ea;
 
-  /* Gradient */
   --gradient-brand: linear-gradient(
     120deg,
     #a855f7 0%,
@@ -147,9 +128,7 @@
     #6d28d9 100%
   );
 
-  /* Glow */
-  --shadow-glow:
-    0 12px 35px -15px rgba(147, 51, 234, 0.35);
+  --shadow-glow: 0 12px 35px -15px rgba(147, 51, 234, 0.35);
 
   /* Hero stays dark in both themes */
   --hero-foreground: #ffffff;
@@ -180,18 +159,15 @@
   --popover: #190f30;
   --popover-foreground: #f8f5ff;
 
-  /* Purple */
   --primary: #b36bff;
   --primary-foreground: #ffffff;
 
   --violet: #c084fc;
   --cyan: #a78bfa;
 
-  /* Status */
   --success: #34d399;
   --warning: #fbbf24;
 
-  /* Secondary */
   --secondary: #21143b;
   --secondary-foreground: #f8f5ff;
 
@@ -201,23 +177,19 @@
   --accent: #2a1749;
   --accent-foreground: #d8b4fe;
 
-  /* Destructive */
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
 
-  /* Borders */
   --border: #392653;
   --input: #302044;
   --ring: #a855f7;
 
-  /* Charts */
   --chart-1: #a855f7;
   --chart-2: #c026d3;
   --chart-3: #818cf8;
   --chart-4: #fbbf24;
   --chart-5: #34d399;
 
-  /* Sidebar */
   --sidebar: #0e0820;
   --sidebar-foreground: #f8f5ff;
   --sidebar-primary: #a855f7;
@@ -227,7 +199,6 @@
   --sidebar-border: #392653;
   --sidebar-ring: #a855f7;
 
-  /* Gradient */
   --gradient-brand: linear-gradient(
     120deg,
     #c026d3 0%,
@@ -235,11 +206,8 @@
     #6d28d9 100%
   );
 
-  /* Glow */
-  --shadow-glow:
-    0 12px 40px -12px rgba(168, 85, 247, 0.55);
+  --shadow-glow: 0 12px 40px -12px rgba(168, 85, 247, 0.55);
 
-  /* Hero */
   --hero-foreground: #ffffff;
   --hero-muted: #d8c3ff;
   --hero-surface: #09051d;
@@ -274,16 +242,12 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1,
-  h2,
-  h3,
-  h4 {
+  h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: 0;
   }
 
-  button,
-  a {
+  button, a {
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -297,15 +261,9 @@
 ========================================= */
 
 @utility glass {
-  background: color-mix(
-    in oklab,
-    var(--surface) 72%,
-    transparent
-  );
-
+  background: color-mix(in oklab, var(--surface) 72%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-
   border: 1px solid var(--border);
 }
 
@@ -320,7 +278,6 @@
     #a855f7,
     #6366f1
   );
-
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -350,14 +307,8 @@
   background-image:
     linear-gradient(var(--border) 1px, transparent 1px),
     linear-gradient(90deg, var(--border) 1px, transparent 1px);
-
   background-size: 48px 48px;
-
-  mask-image: radial-gradient(
-    ellipse at top,
-    black 30%,
-    transparent 75%
-  );
+  mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
 }
 
 /* =========================================
@@ -365,8 +316,7 @@
 ========================================= */
 
 @keyframes float {
-  0%,
-  100% {
+  0%, 100% {
     transform: translateY(0);
   }
 
@@ -407,6 +357,8 @@
   color: var(--hero-foreground);
 }
 
+/* Desktop image overlay */
+
 .home-hero::after {
   content: "";
   position: absolute;
@@ -416,7 +368,7 @@
   pointer-events: none;
 }
 
-/* Hero image layers */
+/* Desktop slideshow images */
 
 .home-hero > img {
   position: absolute;
@@ -427,16 +379,16 @@
   object-position: 65% center;
 }
 
-/* Hero content */
+/* Desktop content */
 
-.home-hero > .relative {
+.home-hero > div:nth-of-type(2) {
   position: relative;
   z-index: 10;
 }
 
-/* Hero controls */
+/* Desktop slideshow controls */
 
-.home-hero > .absolute {
+.home-hero > div:nth-of-type(3) {
   z-index: 10;
 }
 
@@ -470,88 +422,136 @@
 ========================================= */
 
 @media (max-width: 767px) {
+
   .home-hero {
-    height: auto;
-    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
     max-height: none;
     padding: 0;
     overflow: hidden;
   }
 
-  /* All three slideshow images occupy
-     the same dedicated image area */
+  /* Disable desktop overlay */
+
+  .home-hero::after {
+    display: none;
+  }
+
+  /* Hide desktop slideshow images */
 
   .home-hero > img {
-    inset: 0 0 auto !important;
+    display: none;
+  }
+
+  /* Mobile image wrapper - FIRST DIV */
+
+  .home-hero > div:nth-of-type(1) {
+    position: relative;
+    display: block;
+    flex: none;
     width: 100%;
-    height: clamp(230px, 60vw, 340px) !important;
+    height: clamp(240px, 65vw, 360px);
+    min-height: 240px;
+    max-height: 360px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #09051d;
+  }
+
+  /* Actual mobile image */
+
+  .home-hero > div:nth-of-type(1) > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
     object-fit: cover;
-    object-position: center center !important;
+    transform: scale(1.03);
   }
 
   /* Mobile image gradient */
 
-  .home-hero::after {
-    display: block;
-    inset: 0 0 auto;
-    height: clamp(230px, 60vw, 340px);
-
-    background: linear-gradient(
-      180deg,
-      rgba(9, 5, 29, 0.02) 0%,
-      rgba(9, 5, 29, 0.08) 55%,
-      rgba(9, 5, 29, 0.65) 85%,
-      #09051d 100%
-    );
+  .home-hero > div:nth-of-type(1) > div:first-of-type {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
 
-  /* Text section below image */
+  /* Mobile text content - SECOND DIV */
 
-  .home-hero > .relative {
+  .home-hero > div:nth-of-type(2) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    flex: none;
+    width: 100%;
+    max-width: 100%;
     height: auto !important;
     min-height: 0;
+    margin: 0;
+    padding: 30px 24px 26px !important;
+    background: #09051d;
+    z-index: 10;
+  }
 
-    margin-top: clamp(230px, 60vw, 340px);
-
-    padding: 1.75rem 1.25rem 6.5rem !important;
-
-    justify-content: flex-start;
+  .home-hero > div:nth-of-type(2) > div {
     width: 100%;
     max-width: 100%;
   }
 
-  /* Better mobile typography */
+  /* Mobile typography */
 
   .home-hero h1 {
-    font-size: clamp(2rem, 7vw, 2.8rem);
-    line-height: 1.12;
+    font-size: clamp(30px, 7vw, 42px);
+    line-height: 1.13;
     letter-spacing: -0.035em;
-  }
-
-  .home-hero > .relative > div {
-    max-width: 100%;
   }
 
   .home-hero p {
     overflow-wrap: break-word;
   }
 
+  /* Description */
+
+  .home-hero > div:nth-of-type(2) h1 + p {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
   /* Mobile buttons */
 
-  .home-hero .mt-8 {
-    gap: 0.5rem;
+  .home-hero > div:nth-of-type(2) .mt-8 {
+    margin-top: 24px;
   }
 
-  /* Bottom slideshow controls */
+  /* Mobile controls - THIRD DIV */
 
-  .home-hero > .absolute {
-    bottom: 0;
-    left: 0;
-    right: 0;
+  .home-hero > div:nth-of-type(3) {
+    position: relative;
+    inset: auto;
+    display: block;
+    flex: none;
+    width: 100%;
+    margin: 0;
+    padding: 0 20px 16px;
+    background: #09051d;
+    z-index: 10;
   }
 
-  .home-hero > .absolute > div {
-    padding: 0.75rem 1.25rem 1rem;
+  .home-hero > div:nth-of-type(3) > div {
+    width: 100%;
+    padding: 0;
+  }
+
+  /* Slide indicators */
+
+  .home-hero > div:nth-of-type(3) button {
+    min-width: 32px;
   }
 }
 
@@ -560,18 +560,23 @@
 ========================================= */
 
 @media (max-width: 380px) {
-  .home-hero > .relative {
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
+
+  .home-hero > div:nth-of-type(1) {
+    height: 245px;
+    min-height: 245px;
+  }
+
+  .home-hero > div:nth-of-type(2) {
+    padding: 26px 18px 22px !important;
   }
 
   .home-hero h1 {
-    font-size: 1.9rem;
+    font-size: 29px;
   }
 
-  .home-hero > .absolute > div {
-    padding-left: 1rem;
-    padding-right: 1rem;
+  .home-hero > div:nth-of-type(3) {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
@@ -586,7 +591,6 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 
   html {
